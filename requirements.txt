@@ -4,3 +4,5 @@ pydantic
 pydantic-settings
 matplotlib
 streamlit
+scikit-learn
+joblib

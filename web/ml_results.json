@@ -1,0 +1,20 @@
+{
+  "target": "rain_tomorrow (rain >= 1 mm)",
+  "seed": 42,
+  "train_rows": 5258,
+  "test_rows": 1315,
+  "baseline_accuracy": 0.807,
+  "baseline_f1": 0.0,
+  "total_fits": 80,
+  "best_params": {
+    "model": "RandomForestClassifier(class_weight='balanced', random_state=42)",
+    "model__max_depth": "10",
+    "model__min_samples_leaf": "5",
+    "model__n_estimators": "300"
+  },
+  "cv_f1": 0.5972,
+  "test_accuracy": 0.8266,
+  "test_precision": 0.5361,
+  "test_recall": 0.7598,
+  "test_f1": 0.6287
+}

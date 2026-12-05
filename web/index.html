@@ -557,6 +557,49 @@
     .landing { padding: 40px 0 48px; }
     .hero { padding: 20px 16px; }
   }
+
+  /* ===== alignment polish ===== */
+  .feat { display: flex; flex-direction: column; justify-content: flex-start; align-items: flex-start; }
+  .feat h3, .feat p { width: 100%; }
+  .l-grid { align-items: center; }
+  .hero-grid { align-items: stretch; }
+  .hero-grid > * { align-self: center; }
+  .cta { align-items: center; }
+  .cta button { box-shadow: none !important; line-height: 1.2; min-height: 46px; }
+  .cta .ghost, .cta .go { display: inline-flex; align-items: center; }
+  #insightsBox ul, .insights ul { align-items: start; }
+
+  /* ===== project switch bar + Project 2 ===== */
+  .projbar { display: flex; gap: 0; margin: 26px 0 0; border: 1px solid var(--text); border-radius: 3px; overflow: hidden; width: 100%; }
+  .projbar button { flex: 1; background: transparent; color: var(--text); border: 0; padding: 12px 16px; font: inherit; font-weight: 600; cursor: pointer; text-align: left; line-height: 1.25; }
+  .projbar button + button { border-left: 1px solid var(--text); }
+  .projbar button small { display: block; font-family: var(--font-mono); font-weight: 400; font-size: .72rem; color: var(--muted); margin-top: 2px; }
+  .projbar button[aria-selected="true"] { background: var(--text); color: var(--bg); }
+  .projbar button[aria-selected="true"] small { color: var(--bg); opacity: .8; }
+  .projbar + .tabs { margin-top: 14px; }
+  #proj2 { display: none; margin-top: 14px; }
+  body.p2on #proj2 { display: block; }
+  body.p2on #tabs, body.p2on .panel { display: none !important; }
+  .p2 .steps { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 0; border: 1px solid var(--line); }
+  .p2 .steps li { display: grid; grid-template-columns: 150px 1fr; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
+  .p2 .steps li:last-child { border-bottom: 0; }
+  .p2 .steps b { font-family: var(--font-head); }
+  .p2 .steps span { color: var(--muted); font-size: .92rem; }
+  .p2 .met { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line); margin-top: 14px; }
+  .p2 .met div { padding: 14px 16px; background: var(--surface); border-right: 1px solid var(--line); }
+  .p2 .met div:last-child { border-right: 0; }
+  .p2 .met .v { font-family: var(--font-mono); font-size: 1.6rem; display: block; }
+  .p2 .met .l { color: var(--muted); font-size: .82rem; }
+  .p2 .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+  .p2 .pics img { width: 100%; border: 1px solid var(--line); background: #fff; }
+  .p2 .pending { margin-top: 14px; padding: 14px 16px; border: 1px dashed var(--line); color: var(--muted); font-size: .92rem; }
+  @media (max-width: 720px) {
+    .p2 .steps li { grid-template-columns: 1fr; gap: 2px; }
+    .p2 .met { grid-template-columns: 1fr 1fr; }
+    .p2 .met div:nth-child(2) { border-right: 0; }
+    .p2 .met div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .p2 .pics { grid-template-columns: 1fr; }
+  }
 </style>
 </head>
 <body>
@@ -591,12 +634,12 @@
   <div class="wrap l-grid">
     <div>
       <h1>Daily weather in Lahore, Karachi and Islamabad, <span>2020 to 2025</span></h1>
-      <p class="lead">We pulled six years of daily temperature, rainfall and wind from the Open-Meteo archive, checked every row, stored the result in a SQLite database and built this page to explore it.</p>
+      <p class="lead">We pulled six years of daily temperature, rainfall and wind from the Open-Meteo archive, checked every row, saved the result in a SQLite database and a CSV file, and built this page to explore it.</p>
       <div class="l-cta">
         <a class="lbtn light" href="#dashboard">Open the dashboard</a>
         <button class="lbtn ghost" id="tourBtn3" type="button">Take the guided tour</button>
       </div>
-      <div class="l-trust">Source: Open-Meteo Archive API &middot; Validated with Pydantic &middot; Stored in SQLite</div>
+      <div class="l-trust">Source: Open-Meteo Archive API &middot; Validated with Pydantic &middot; Saved to SQLite and CSV</div>
     </div>
     <aside class="lglass" aria-label="Average temperature through the year">
       <div class="lab">Fig. 1 &nbsp;Average temperature by month</div>
@@ -637,7 +680,7 @@
         <li><b>Nothing was rejected,</b> and no values were missing.</li>
         <li><b>A rainy day</b> means 1 mm of rain or more.</li>
       </ul>
-      <div class="l-tags"><span>Python</span><span>requests</span><span>pandas</span><span>Pydantic</span><span>SQLite</span><span>matplotlib</span><span>Chart.js</span><span>GitHub</span><span>Vercel</span></div>
+      <div class="l-tags"><span>Python</span><span>requests</span><span>pandas</span><span>Pydantic</span><span>SQLite</span><span>CSV</span><span>matplotlib</span><span>Chart.js</span><span>GitHub</span><span>Vercel</span></div>
     </div>
   </div>
 </div>
@@ -702,6 +745,11 @@
       <button type="button" class="feat reveal" data-open="p-trend" style="--k:#14b8a6"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></div><h3>Yearly trend <span class="new">New</span></h3><p>Average temperature per year with a trend line.</p></button>
   </section>
 
+  <div class="projbar" id="projbar" role="tablist" aria-label="Project">
+    <button type="button" role="tab" aria-selected="true" data-proj="1">Project 1 &middot; ETL + EDA<small>Weather pipeline and dashboard</small></button>
+    <button type="button" role="tab" aria-selected="false" data-proj="2">Project 2 &middot; Machine learning<small>Will it rain tomorrow? (scikit-learn Pipeline)</small></button>
+  </div>
+
   <div class="tabs" role="tablist" id="tabs">
     <button class="tab" role="tab" aria-selected="true" data-tab="temp">Temperature</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="rain">Rainfall</button>
@@ -716,6 +764,24 @@
     <button class="tab" role="tab" aria-selected="false" data-tab="data">Data</button>
     <button class="tab" role="tab" aria-selected="false" data-tab="about">About project</button>
   </div>
+
+  <section id="proj2" class="p2">
+    <div class="box">
+      <h2>Project 2: will it rain tomorrow?</h2>
+      <div class="hint">A scikit-learn Pipeline trained on the same daily weather data from Project 1 (read from <code>data/weather_clean.csv</code>).</div>
+      <p><b>Task:</b> binary classification. The target <code>rain_tomorrow</code> is 1 when the next day has 1 mm of rain or more, and 0 otherwise. Rainy days are the minority class, so we judge the model with F1, not accuracy alone.</p>
+      <ol class="steps">
+        <li><b>1. Split first</b><span><code>train_test_split</code> with <code>test_size=0.2</code>, <code>random_state=42</code> and <code>stratify</code>, before anything is fitted. The test set is then locked away.</span></li>
+        <li><b>2. Baseline</b><span>A <code>DummyClassifier</code> that always says "no rain". It shows why accuracy alone is misleading.</span></li>
+        <li><b>3. One Pipeline</b><span><code>ColumnTransformer</code> (median imputer and scaler for numbers, one-hot encoding for city) followed by the model, all inside one <code>Pipeline</code>, so nothing leaks from validation or test rows into training.</span></li>
+        <li><b>4. Cross-validated search</b><span><code>GridSearchCV</code> with stratified 5-fold CV over Logistic Regression and Random Forest (parameter names such as <code>model__C</code>), scored with F1. 16 combinations x 5 folds = 80 fits.</span></li>
+        <li><b>5. Test once</b><span>The best Pipeline is scored on the held-out test set one time: precision, recall, F1 and a confusion matrix.</span></li>
+        <li><b>6. Save and reload</b><span>The whole Pipeline is saved with <code>joblib</code>. <code>predict_demo.py</code> reloads it and predicts one new row.</span></li>
+      </ol>
+      <div id="p2res"></div>
+      <div class="note" style="margin-top:14px">Files: <code>ml_pipeline.py</code> &middot; <code>predict_demo.py</code> &middot; <code>requirements.txt</code></div>
+    </div>
+  </section>
 
   <div class="panel active" id="temp">
     <div class="box">
@@ -903,9 +969,9 @@
         <h2>The pipeline, step by step</h2>
         <div class="hint">Each step is its own Python file, so every part is easy to explain and test.</div>
         <ol class="flow">
-          <li><b>Extract <code>extract.py</code></b><span>Calls the Open-Meteo Archive API with the <code>requests</code> library for each city (latitude, longitude, dates) and gets JSON back.</span></li>
+          <li><b>Extract <code>extract.py</code></b><span>Calls the Open-Meteo Archive API with the <code>requests</code> library for each city (latitude, longitude, dates) and gets JSON back. If the API answers 429 (too many requests) or a 5xx server error, it waits 2, 4 and 8 seconds and tries again, up to four tries. The API URL and an optional key are read from a <code>.env</code> file through <code>config.py</code>, so no secret is written in the code.</span></li>
           <li><b>Transform <code>transform.py</code></b><span>Turns the JSON into a pandas DataFrame, checks every row with Pydantic, and adds <code>month</code> and <code>is_rainy</code> (1 mm or more of rain).</span></li>
-          <li><b>Load <code>load.py</code></b><span>Saves the clean table into a SQLite database, <code>weather.db</code>. Rejected rows would go to a separate table.</span></li>
+          <li><b>Load <code>load.py</code></b><span>Saves the clean table into a SQLite database, <code>weather.db</code>, and also into <code>data/weather_clean.csv</code> (written with <code>index=False</code>, so running the pipeline twice never adds duplicate rows). Rejected rows would go to a separate table and CSV.</span></li>
           <li><b>Run everything <code>pipeline.py</code></b><span>Loops over the three cities and runs extract, transform and load in order.</span></li>
           <li><b>Analyse <code>eda.py</code></b><span>Prints shape, missing values, summary statistics and correlation, and saves four graphs.</span></li>
           <li><b>Publish <code>export_data.py</code></b><span>Writes <code>data.json</code> from the database. This website reads that file and draws every chart in your browser.</span></li>
@@ -924,7 +990,7 @@
         </table></div>
         <h2 style="margin-top:18px">Tech stack</h2>
         <div class="stack">
-          <span class="tag">Python</span><span class="tag">requests</span><span class="tag">pandas</span><span class="tag">Pydantic</span><span class="tag">SQLite</span><span class="tag">matplotlib</span>
+          <span class="tag">Python</span><span class="tag">requests</span><span class="tag">pandas</span><span class="tag">Pydantic</span><span class="tag">SQLite</span><span class="tag">CSV</span><span class="tag">matplotlib</span>
           <span class="tag">HTML / CSS / JavaScript</span><span class="tag">Chart.js</span><span class="tag">GitHub</span><span class="tag">Vercel</span>
         </div>
         <h2 style="margin-top:18px">Data source</h2>
@@ -1027,6 +1093,33 @@ function setupReveal() {
   els.forEach((e, i) => { e.style.transitionDelay = (i % 5) * 70 + "ms"; io.observe(e); });
 }
 
+/* ---------- project switch + Project 2 results ---------- */
+function setProject(n) {
+  document.body.classList.toggle("p2on", n === 2);
+  document.querySelectorAll("#projbar button").forEach((b) => b.setAttribute("aria-selected", +b.dataset.proj === n));
+  const t = document.getElementById("projbar"); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: reduceMotion ? "auto" : "smooth" });
+  Object.values(charts).forEach((c) => c.resize());
+}
+document.querySelectorAll("#projbar button").forEach((b) => b.addEventListener("click", () => setProject(+b.dataset.proj)));
+
+fetch("ml_results.json")
+  .then((r) => { if (!r.ok) throw new Error("none"); return r.json(); })
+  .then((m) => {
+    const f = (x) => (x == null ? "n/a" : (+x).toFixed(2));
+    document.getElementById("p2res").innerHTML =
+      `<div class="met">
+        <div><span class="v">${f(m.test_f1)}</span><span class="l">Test F1 (rain)</span></div>
+        <div><span class="v">${f(m.test_recall)}</span><span class="l">Test recall</span></div>
+        <div><span class="v">${f(m.test_precision)}</span><span class="l">Test precision</span></div>
+        <div><span class="v">${f(m.cv_f1)}</span><span class="l">Cross-validated F1</span></div>
+      </div>
+      <p class="note">Baseline "always no rain": accuracy ${f(m.baseline_accuracy)}, F1 ${f(m.baseline_f1)}. Test accuracy of the model: ${f(m.test_accuracy)}. ${m.total_fits} fits in the search, seed ${m.seed}.</p>
+      <div class="pics"><img src="ml_confusion_matrix.png" alt="Confusion matrix on the test set" onerror="this.remove()"><img src="ml_feature_importance.png" alt="Top features" onerror="this.remove()"></div>`;
+  })
+  .catch(() => {
+    document.getElementById("p2res").innerHTML = '<div class="pending">Results will appear here once <code>ml_results.json</code> (copied from <code>ml_output/results.json</code>) is added next to this page.</div>';
+  });
+
 /* ---------- load ---------- */
 fetch("data.json")
   .then((r) => { if (!r.ok) throw new Error("data.json not found"); return r.json(); })
@@ -1058,9 +1151,9 @@ function init(data) {
   ].map(([v, l]) => `<div class="pill-s"><b>${v}</b>${l}</div>`).join("");
 
   $("pipe").innerHTML = [
-    ["Extract", "Download daily weather from the Open-Meteo API.", "extract.py", `${CITIES.length} API calls`],
+    ["Extract", "Download daily weather from the Open-Meteo API, with retries.", "extract.py", `${CITIES.length} API calls`],
     ["Transform", "Pandas table, Pydantic checks, new columns.", "transform.py", `${ALL.length.toLocaleString()} rows checked`],
-    ["Load", "Save the clean table in a SQLite database.", "load.py", "weather.db"],
+    ["Load", "Save the clean table to SQLite and to a CSV file.", "load.py", "weather.db + CSV"],
     ["Analyse", "Statistics, missing values and graphs (EDA).", "eda.py", "4 graphs"],
     ["Publish", "Export to JSON and draw this dashboard.", "export_data.py", "Live on Vercel"],
   ].map(([t, d, f, m], i) => `<div class="step"><div class="n">${i + 1}</div><h3>${t}</h3><p>${d}</p><code>${f}</code><span class="m">${m}</span></div>`).join("");
@@ -1806,7 +1899,7 @@ function fxAuto() {
 /* ---------- guided tour ---------- */
 const TOUR = [
   { target: "top", tab: null, t: "Welcome to WeatherLens", x: "A dashboard built on top of an ETL and EDA pipeline. Daily weather of Lahore, Karachi and Islamabad from 2020 to 2025. Further down, the city buttons and year boxes filter everything. The weather effect in the top bar follows the season." },
-  { target: "pipeline", tab: null, t: "1. How the data was built", x: "Extract the data from the Open-Meteo API, transform and validate it with pandas and Pydantic, load it into a SQLite database, analyse it with EDA, then publish it to this page." },
+  { target: "pipeline", tab: null, t: "1. How the data was built", x: "Extract the data from the Open-Meteo API, transform and validate it with pandas and Pydantic, load it into a SQLite database and a CSV file, analyse it with EDA, then publish it to this page." },
   { target: "kpis", tab: null, t: "2. Key numbers", x: "These cards react to the filters: days of data, average temperature, the hottest day and the share of rainy days (1 mm or more)." },
   { target: "insightsBox", tab: null, t: "3. What the data says", x: "Plain sentences generated from the data: hottest and coldest month, wettest month, and which city is steadiest." },
   { target: "temp", tab: "temp", t: "4. Temperature", x: "The line shows a moving average so the yearly wave (seasonality) is easy to see. The heatmap shows every month of every year." },
