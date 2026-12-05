@@ -580,25 +580,54 @@
   #proj2 { display: none; margin-top: 14px; }
   body.p2on #proj2 { display: block; }
   body.p2on #tabs, body.p2on .panel { display: none !important; }
-  .p2 .steps { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 0; border: 1px solid var(--line); }
-  .p2 .steps li { display: grid; grid-template-columns: 150px 1fr; gap: 14px; padding: 12px 16px; border-bottom: 1px solid var(--line); background: var(--surface); }
-  .p2 .steps li:last-child { border-bottom: 0; }
-  .p2 .steps b { font-family: var(--font-head); }
-  .p2 .steps span { color: var(--muted); font-size: .92rem; }
-  .p2 .met { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border: 1px solid var(--line); margin-top: 14px; }
-  .p2 .met div { padding: 14px 16px; background: var(--surface); border-right: 1px solid var(--line); }
-  .p2 .met div:last-child { border-right: 0; }
-  .p2 .met .v { font-family: var(--font-mono); font-size: 1.6rem; display: block; }
-  .p2 .met .l { color: var(--muted); font-size: .82rem; }
-  .p2 .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
-  .p2 .pics img { width: 100%; border: 1px solid var(--line); background: #fff; }
-  .p2 .pending { margin-top: 14px; padding: 14px 16px; border: 1px dashed var(--line); color: var(--muted); font-size: .92rem; }
-  @media (max-width: 720px) {
-    .p2 .steps li { grid-template-columns: 1fr; gap: 2px; }
+  .p2 .p2head { border-top: 4px solid var(--hl); padding-top: 14px; }
+  .p2 .p2head .tag { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--hl); }
+  .p2 .p2head h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin: 4px 0 6px; }
+  .p2 .task { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border: 1px solid var(--line); margin-top: 16px; }
+  .p2 .task div { padding: 12px 16px; background: var(--surface); border-right: 1px solid var(--line); }
+  .p2 .task div:last-child { border-right: 0; }
+  .p2 .task small { display: block; font-family: var(--font-mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .p2 .task b { font-size: .98rem; }
+  .p2 h3.sub { font-family: var(--font-head); font-size: 1.15rem; margin: 26px 0 0; }
+  .p2 .steps { list-style: none; padding: 0; margin: 12px 0 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; counter-reset: st; }
+  .p2 .steps li { position: relative; padding: 16px 16px 16px 16px; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--hl); display: flex; flex-direction: column; gap: 6px; counter-increment: st; }
+  .p2 .steps li::before { content: counter(st); font-family: var(--font-mono); font-size: .8rem; width: 26px; height: 26px; display: grid; place-items: center; background: var(--hl); color: #fff; border-radius: 50%; }
+  .p2 .steps b { font-family: var(--font-head); font-size: 1.05rem; }
+  .p2 .steps span { color: var(--muted); font-size: .88rem; line-height: 1.5; }
+  .p2 .steps code { font-size: .8rem; }
+  .p2 .met { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+  .p2 .met .m { padding: 16px; background: var(--surface); border: 1px solid var(--line); }
+  .p2 .met .v { font-family: var(--font-mono); font-size: 2rem; line-height: 1.1; display: block; }
+  .p2 .met .l { color: var(--muted); font-size: .82rem; display: block; margin: 4px 0 10px; }
+  .p2 .bar { height: 6px; background: var(--surface-2); border: 1px solid var(--line); }
+  .p2 .bar i { display: block; height: 100%; width: 0; background: var(--hl); transition: width .9s cubic-bezier(.2,.7,.2,1); }
+  .p2 .cmp { margin-top: 12px; border: 1px solid var(--line); background: var(--surface); padding: 6px 16px; }
+  .p2 .cmp .row { display: grid; grid-template-columns: 190px 1fr 56px; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: .9rem; }
+  .p2 .cmp .row:last-child { border-bottom: 0; }
+  .p2 .cmp .t { height: 14px; background: var(--surface-2); }
+  .p2 .cmp .t i { display: block; height: 100%; width: 0; background: var(--muted); transition: width .9s cubic-bezier(.2,.7,.2,1); }
+  .p2 .cmp .row.us .t i { background: var(--hl); }
+  .p2 .cmp .n { font-family: var(--font-mono); text-align: right; }
+  .p2 .cmp .row.us { font-weight: 600; }
+  .p2 .insight { margin-top: 12px; padding: 14px 16px; border-left: 4px solid var(--hl); background: var(--surface-2); font-size: .95rem; }
+  .p2 .pics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .p2 .pics figure { margin: 0; border: 1px solid var(--line); background: var(--surface); padding: 10px; }
+  .p2 .pics img { width: 100%; display: block; background: #fff; }
+  .p2 .pics figcaption { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); margin-top: 6px; }
+  .p2 .files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; align-items: center; color: var(--muted); font-size: .85rem; }
+  .p2 .pending { margin-top: 12px; padding: 14px 16px; border: 1px dashed var(--line); color: var(--muted); font-size: .92rem; }
+  @media (max-width: 860px) {
+    .p2 .steps { grid-template-columns: 1fr 1fr; }
     .p2 .met { grid-template-columns: 1fr 1fr; }
-    .p2 .met div:nth-child(2) { border-right: 0; }
-    .p2 .met div:nth-child(-n+2) { border-bottom: 1px solid var(--line); }
+    .p2 .task { grid-template-columns: 1fr; }
+    .p2 .task div { border-right: 0; border-bottom: 1px solid var(--line); }
+    .p2 .task div:last-child { border-bottom: 0; }
+  }
+  @media (max-width: 560px) {
+    .p2 .steps { grid-template-columns: 1fr; }
     .p2 .pics { grid-template-columns: 1fr; }
+    .p2 .cmp .row { grid-template-columns: 1fr 50px; }
+    .p2 .cmp .row .t { grid-column: 1 / -1; order: 3; }
   }
 </style>
 </head>
@@ -767,19 +796,30 @@
 
   <section id="proj2" class="p2">
     <div class="box">
-      <h2>Project 2: will it rain tomorrow?</h2>
-      <div class="hint">A scikit-learn Pipeline trained on the same daily weather data from Project 1 (read from <code>data/weather_clean.csv</code>).</div>
-      <p><b>Task:</b> binary classification. The target <code>rain_tomorrow</code> is 1 when the next day has 1 mm of rain or more, and 0 otherwise. Rainy days are the minority class, so we judge the model with F1, not accuracy alone.</p>
+      <div class="p2head">
+        <span class="tag">Project 2 &middot; scikit-learn</span>
+        <h2>Will it rain tomorrow?</h2>
+        <div class="hint">A machine learning Pipeline trained on the same daily weather data from Project 1 (<code>data/weather_clean.csv</code>).</div>
+      </div>
+      <div class="task">
+        <div><small>Target</small><b>rain_tomorrow</b> (1 = 1 mm or more)</div>
+        <div><small>Task</small><b>Binary classification</b></div>
+        <div><small>Main metric</small><b>F1 score</b> (rain is the minority class)</div>
+      </div>
+
+      <h3 class="sub">How the model was built</h3>
       <ol class="steps">
-        <li><b>1. Split first</b><span><code>train_test_split</code> with <code>test_size=0.2</code>, <code>random_state=42</code> and <code>stratify</code>, before anything is fitted. The test set is then locked away.</span></li>
-        <li><b>2. Baseline</b><span>A <code>DummyClassifier</code> that always says "no rain". It shows why accuracy alone is misleading.</span></li>
-        <li><b>3. One Pipeline</b><span><code>ColumnTransformer</code> (median imputer and scaler for numbers, one-hot encoding for city) followed by the model, all inside one <code>Pipeline</code>, so nothing leaks from validation or test rows into training.</span></li>
-        <li><b>4. Cross-validated search</b><span><code>GridSearchCV</code> with stratified 5-fold CV over Logistic Regression and Random Forest (parameter names such as <code>model__C</code>), scored with F1. 16 combinations x 5 folds = 80 fits.</span></li>
-        <li><b>5. Test once</b><span>The best Pipeline is scored on the held-out test set one time: precision, recall, F1 and a confusion matrix.</span></li>
-        <li><b>6. Save and reload</b><span>The whole Pipeline is saved with <code>joblib</code>. <code>predict_demo.py</code> reloads it and predicts one new row.</span></li>
+        <li><b>Split first</b><span><code>train_test_split</code> with <code>test_size=0.2</code>, <code>random_state=42</code> and <code>stratify</code>. The test set is locked away before anything is fitted.</span></li>
+        <li><b>Baseline</b><span>A <code>DummyClassifier</code> that always says "no rain". It shows why accuracy alone is misleading.</span></li>
+        <li><b>One Pipeline</b><span><code>ColumnTransformer</code> (imputer + scaler for numbers, one-hot for city) then the model, all inside one <code>Pipeline</code>, so nothing leaks into training.</span></li>
+        <li><b>Cross-validated search</b><span><code>GridSearchCV</code>, stratified 5-fold, Logistic Regression vs Random Forest, parameters like <code>model__C</code>, scored with F1. 16 x 5 = 80 fits.</span></li>
+        <li><b>Test once</b><span>The best Pipeline is scored on the held-out test set one time: precision, recall, F1 and a confusion matrix.</span></li>
+        <li><b>Save and reload</b><span>The whole Pipeline is saved with <code>joblib</code>. <code>predict_demo.py</code> reloads it and predicts one new row.</span></li>
       </ol>
+
+      <h3 class="sub">Results on the held-out test set</h3>
       <div id="p2res"></div>
-      <div class="note" style="margin-top:14px">Files: <code>ml_pipeline.py</code> &middot; <code>predict_demo.py</code> &middot; <code>requirements.txt</code></div>
+      <div class="files"><span>Files:</span><code>ml_pipeline.py</code><code>predict_demo.py</code><code>requirements.txt</code><code>ml_output/rain_model.joblib</code></div>
     </div>
   </section>
 
@@ -1106,15 +1146,24 @@ fetch("ml_results.json")
   .then((r) => { if (!r.ok) throw new Error("none"); return r.json(); })
   .then((m) => {
     const f = (x) => (x == null ? "n/a" : (+x).toFixed(2));
+    const pct = (x) => Math.max(0, Math.min(100, (+x || 0) * 100));
+    const card = (v, l) => `<div class="m"><span class="v">${f(v)}</span><span class="l">${l}</span><div class="bar"><i data-w="${pct(v)}"></i></div></div>`;
+    const row = (label, v, us) => `<div class="row${us ? " us" : ""}"><span>${label}</span><div class="t"><i data-w="${pct(v)}"></i></div><span class="n">${f(v)}</span></div>`;
+    const gap = Math.abs((m.cv_f1 || 0) - (m.test_f1 || 0));
     document.getElementById("p2res").innerHTML =
-      `<div class="met">
-        <div><span class="v">${f(m.test_f1)}</span><span class="l">Test F1 (rain)</span></div>
-        <div><span class="v">${f(m.test_recall)}</span><span class="l">Test recall</span></div>
-        <div><span class="v">${f(m.test_precision)}</span><span class="l">Test precision</span></div>
-        <div><span class="v">${f(m.cv_f1)}</span><span class="l">Cross-validated F1</span></div>
+      `<div class="met">${card(m.test_f1, "Test F1 (rain days)")}${card(m.test_recall, "Recall: rainy days caught")}${card(m.test_precision, "Precision: alarms that were right")}${card(m.cv_f1, "Cross-validated F1 (training)")}</div>
+      <div class="cmp">
+        ${row("Baseline accuracy (always no rain)", m.baseline_accuracy, false)}
+        ${row("Baseline F1 (always no rain)", m.baseline_f1, false)}
+        ${row("Our model: test accuracy", m.test_accuracy, true)}
+        ${row("Our model: test F1", m.test_f1, true)}
       </div>
-      <p class="note">Baseline "always no rain": accuracy ${f(m.baseline_accuracy)}, F1 ${f(m.baseline_f1)}. Test accuracy of the model: ${f(m.test_accuracy)}. ${m.total_fits} fits in the search, seed ${m.seed}.</p>
-      <div class="pics"><img src="ml_confusion_matrix.png" alt="Confusion matrix on the test set" onerror="this.remove()"><img src="ml_feature_importance.png" alt="Top features" onerror="this.remove()"></div>`;
+      <div class="insight">The baseline looks good on accuracy but finds no rainy day at all (F1 ${f(m.baseline_f1)}). Our model catches about ${Math.round(pct(m.test_recall))}% of the rainy days. Cross-validated F1 and test F1 differ by only ${gap.toFixed(2)}, so the model is not overfitting. ${m.total_fits} fits were run, seed ${m.seed}.</div>
+      <div class="pics">
+        <figure><img src="ml_confusion_matrix.png" alt="Confusion matrix on the test set" onerror="this.parentNode.remove()"><figcaption>Confusion matrix (test set)</figcaption></figure>
+        <figure><img src="ml_feature_importance.png" alt="Top features" onerror="this.parentNode.remove()"><figcaption>Most important features</figcaption></figure>
+      </div>`;
+    requestAnimationFrame(() => setTimeout(() => document.querySelectorAll("#p2res [data-w]").forEach((e) => { e.style.width = e.dataset.w + "%"; }), 60));
   })
   .catch(() => {
     document.getElementById("p2res").innerHTML = '<div class="pending">Results will appear here once <code>ml_results.json</code> (copied from <code>ml_output/results.json</code>) is added next to this page.</div>';
