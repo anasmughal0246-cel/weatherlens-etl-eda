@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WeatherLens</title>
-<meta name="description" content="Interactive ETL and EDA dashboard of daily weather in Lahore, Karachi and Islamabad (2020 to 2025).">
+<meta name="description" content="Two projects on one dataset: an ETL and EDA dashboard of daily weather in Lahore, Karachi and Islamabad (2020 to 2025), and a scikit-learn model that predicts rain for tomorrow.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
@@ -661,6 +661,32 @@
   .p2 details .a code { font-size: .82rem; }
   .p2 .qa { margin-top: 12px; }
   @media (max-width: 860px) { .p2 .twocol { grid-template-columns: 1fr; } .p2 .gloss { grid-template-columns: 1fr; } }
+
+  /* ===== both projects: nav, landing cards, flow ===== */
+  .pnav { display: flex; gap: 0; margin-left: auto; margin-right: 12px; border: 1px solid var(--text); border-radius: 3px; overflow: hidden; }
+  .pnav button { background: transparent; color: var(--text); border: 0; padding: 7px 14px; font: inherit; font-size: .85rem; font-weight: 600; cursor: pointer; }
+  .pnav button + button { border-left: 1px solid var(--text); }
+  .pnav button:hover, .pnav button.on { background: var(--text); color: var(--bg); }
+  @media (max-width: 980px) { .pnav { display: none; } }
+  .l-proj { display: flex; flex-direction: column; }
+  .l-proj .ptag { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--hl); }
+  .l-proj h3 { font-size: 1.5rem; margin-top: 2px; }
+  .l-proj .pd { color: var(--muted); margin-top: 4px; }
+  .l-proj .pstat { margin-top: 16px; padding: 10px 12px; border-left: 3px solid var(--hl); background: var(--surface-2); font-family: var(--font-mono); font-size: .88rem; }
+  .l-proj .pbtn { margin-top: 14px; align-self: flex-start; font: inherit; font-weight: 600; padding: 10px 18px; border: 1px solid var(--text); background: var(--text); color: var(--bg); cursor: pointer; border-radius: 3px; }
+  .l-proj .pbtn:hover { background: var(--hl); border-color: var(--hl); color: #fff; }
+  .l-flow { display: flex; align-items: stretch; gap: 0; margin-top: 18px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
+  .l-flow > div { flex: 1; padding: 14px 10px; text-align: center; display: grid; gap: 4px; min-width: 0; }
+  .l-flow b { font-family: var(--font-mono); font-size: .75rem; color: var(--hl); }
+  .l-flow span { font-size: .85rem; font-weight: 600; }
+  .l-flow i { width: 1px; background: var(--line); position: relative; flex: none; }
+  .l-flow i::after { content: ""; position: absolute; top: 50%; left: -4px; width: 7px; height: 7px; border-top: 1px solid var(--muted); border-right: 1px solid var(--muted); transform: translateY(-50%) rotate(45deg); background: var(--surface); }
+  @media (max-width: 700px) { .l-flow { flex-direction: column; } .l-flow i { width: auto; height: 1px; } .l-flow i::after { left: 50%; top: -4px; transform: translateX(-50%) rotate(135deg); } }
+  .p2 .cities3 { display: grid; gap: 8px; margin-top: 12px; }
+  .p2 .cities3 .row { display: grid; grid-template-columns: 90px 1fr 48px; gap: 10px; align-items: center; font-size: .86rem; }
+  .p2 .cities3 .t { height: 12px; background: var(--surface-2); }
+  .p2 .cities3 .t i { display: block; height: 100%; background: var(--hl); }
+  .p2 .cities3 .n { font-family: var(--font-mono); text-align: right; }
 </style>
 </head>
 <body>
@@ -674,8 +700,12 @@
         <circle cx="12" cy="11" r="6" fill="#f5b942"/>
         <path d="M10 25a5 5 0 0 1 .8-9.9A7 7 0 0 1 24 17a4 4 0 0 1-.5 8H10z" fill="#38bdf8"/>
       </svg>
-      WeatherLens <small>ETL + EDA</small>
+      WeatherLens <small>ETL + EDA + ML</small>
     </a>
+    <nav class="pnav" aria-label="Projects">
+      <button type="button" data-goproj="1">Project 1</button>
+      <button type="button" data-goproj="2">Project 2</button>
+    </nav>
     <div class="tools">
       <select class="iconbtn fxsel" id="fxSel" aria-label="Weather effect">
         <option value="auto">Weather: Auto</option>
@@ -694,13 +724,14 @@
 <section class="landing" id="top">
   <div class="wrap l-grid">
     <div>
-      <h1>Daily weather in Lahore, Karachi and Islamabad, <span>2020 to 2025</span></h1>
-      <p class="lead">We pulled six years of daily temperature, rainfall and wind from the Open-Meteo archive, checked every row, saved the result in a SQLite database and a CSV file, and built this page to explore it.</p>
+      <h1>From raw weather data to <span>rain predictions</span></h1>
+      <p class="lead">Two projects on one dataset: six years (2020 to 2025) of daily weather for Lahore, Karachi and Islamabad. Project 1 collects, cleans and explores the data. Project 2 trains a machine learning model that predicts whether it will rain tomorrow.</p>
       <div class="l-cta">
-        <a class="lbtn light" href="#dashboard">Open the dashboard</a>
+        <a class="lbtn light" href="#dashboard" data-goproj="1">Project 1: explore the data</a>
+        <button class="lbtn light" type="button" data-goproj="2">Project 2: rain prediction</button>
         <button class="lbtn ghost" id="tourBtn3" type="button">Take the guided tour</button>
       </div>
-      <div class="l-trust">Source: Open-Meteo Archive API &middot; Validated with Pydantic &middot; Saved to SQLite and CSV</div>
+      <div class="l-trust">Open-Meteo API &middot; pandas + Pydantic &middot; SQLite + CSV &middot; scikit-learn Pipeline</div>
     </div>
     <aside class="lglass" aria-label="Average temperature through the year">
       <div class="lab">Fig. 1 &nbsp;Average temperature by month</div>
@@ -718,6 +749,47 @@
     <div class="l-stat"><div class="v">-</div><div class="l">days per city</div></div>
     <div class="l-stat"><div class="v">-</div><div class="l">daily records</div></div>
     <div class="l-stat"><div class="v">-</div><div class="l">rows rejected</div></div>
+  </div>
+</div>
+
+<div class="wrap l-data">
+  <div class="l-kicker reveal">The two projects</div>
+  <h2 class="l-title reveal">One dataset, two projects</h2>
+  <div class="l-two">
+    <div class="l-card l-proj reveal">
+      <span class="ptag">Project 1</span>
+      <h3>ETL + EDA</h3>
+      <p class="pd">Collect the data from an API, clean and validate it, store it, and explore it.</p>
+      <ul>
+        <li>Extract from Open-Meteo, with retries and a <code>.env</code> config</li>
+        <li>Clean with pandas, validate every row with Pydantic</li>
+        <li>Save to SQLite and CSV, then analyse with EDA</li>
+        <li>This interactive dashboard with 12 views</li>
+      </ul>
+      <div class="pstat" id="lP1stat">-</div>
+      <button class="pbtn" type="button" data-goproj="1">Open Project 1</button>
+    </div>
+    <div class="l-card l-proj p2c reveal">
+      <span class="ptag">Project 2</span>
+      <h3>Machine learning</h3>
+      <p class="pd">Predict whether it will rain tomorrow with one scikit-learn Pipeline.</p>
+      <ul>
+        <li>Test set split off first (stratified, fixed seed)</li>
+        <li>ColumnTransformer and model inside one Pipeline</li>
+        <li>GridSearchCV with cross-validation, scored with F1</li>
+        <li>Model saved with joblib and reloaded to predict</li>
+      </ul>
+      <div class="pstat" id="lP2stat">scikit-learn Pipeline</div>
+      <button class="pbtn" type="button" data-goproj="2">Open Project 2</button>
+    </div>
+  </div>
+  <div class="l-flow reveal" aria-label="From data to prediction">
+    <div><b>1</b><span>API</span></div><i></i>
+    <div><b>2</b><span>Clean + validate</span></div><i></i>
+    <div><b>3</b><span>SQLite + CSV</span></div><i></i>
+    <div><b>4</b><span>EDA + dashboard</span></div><i></i>
+    <div><b>5</b><span>ML Pipeline</span></div><i></i>
+    <div><b>6</b><span>Saved model</span></div>
   </div>
 </div>
 
@@ -846,7 +918,7 @@
       <div id="p2res"></div>
 
       <h3 class="sub">Try it: what does history say?</h3>
-      <div class="card">
+      <div class="card" id="p2try">
         <div class="hint2">This is a simple look-up in the real data (not the trained model): on days like this, how often did it rain the next day?</div>
         <div class="try">
           <label>City<select id="tryCity"></select></label>
@@ -867,7 +939,7 @@
       <h3 class="sub">Likely viva questions</h3>
       <div class="qa" id="p2qa"></div>
 
-      <div class="files"><span>Files:</span><code>ml_pipeline.py</code><code>predict_demo.py</code><code>requirements.txt</code><code>ml_output/rain_model.joblib</code></div>
+      <div class="files"><a href="ml_results.json" download id="dlJson" style="color:var(--hl)">Download results (JSON)</a><span>Files:</span><code>ml_pipeline.py</code><code>predict_demo.py</code><code>requirements.txt</code><code>ml_output/rain_model.joblib</code></div>
     </div>
   </section>
 
@@ -1087,7 +1159,7 @@
     </div>
   </div>
 
-  <footer>WeatherLens | ETL and EDA project | Data: Open-Meteo<br><a class="backtop" href="#top">Back to top</a></footer>
+  <footer>WeatherLens | ETL, EDA and ML projects | Data: Open-Meteo<br><a class="backtop" href="#top">Back to top</a></footer>
 </main>
 
 <div id="tour" role="dialog" aria-live="polite" aria-label="Guided tour">
@@ -1182,12 +1254,20 @@ function setupReveal() {
 }
 
 /* ---------- project switch + Project 2 results ---------- */
-function setProject(n) {
+function setProject(n, opt) {
+  opt = opt || {};
   document.body.classList.toggle("p2on", n === 2);
   document.querySelectorAll("#projbar button").forEach((b) => b.setAttribute("aria-selected", +b.dataset.proj === n));
-  const t = document.getElementById("projbar"); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: reduceMotion ? "auto" : "smooth" });
+  document.querySelectorAll(".pnav button").forEach((b) => b.classList.toggle("on", +b.dataset.goproj === n));
+  try { history.replaceState(null, "", n === 2 ? "#project2" : location.pathname + location.search); } catch (e) {}
+  if (!opt.noScroll) {
+    const t = document.getElementById("projbar");
+    if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: reduceMotion ? "auto" : "smooth" });
+  }
   Object.values(charts).forEach((c) => c.resize());
 }
+document.querySelectorAll("[data-goproj]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); setProject(+b.dataset.goproj); }));
+if (location.hash === "#project2") setProject(2, { noScroll: true });
 document.querySelectorAll("#projbar button").forEach((b) => b.addEventListener("click", () => setProject(+b.dataset.proj)));
 
 const P2 = { m: null };
@@ -1229,6 +1309,17 @@ function p2Try() {
     mo.value = new Date().getMonth() + 1;
   }
 }
+function cityBars(mon, rainToday) {
+  const rows = CITIES.map((c) => {
+    const r = BY[c]; let n = 0, y = 0;
+    for (let i = 0; i < r.length - 1; i++) {
+      if (r[i + 1].day - r[i].day !== 1 || r[i].month !== mon || (r[i].rain >= 1) !== rainToday) continue;
+      n++; if (r[i + 1].rain >= 1) y++;
+    }
+    return [c, n ? Math.round((y / n) * 100) : null];
+  });
+  return `<div class="cities3">` + rows.map(([c, p]) => `<div class="row"><span>${c}</span><div class="t"><i style="width:${p || 0}%"></i></div><span class="n">${p == null ? "n/a" : p + "%"}</span></div>`).join("") + `</div>`;
+}
 document.getElementById("tryGo").addEventListener("click", () => {
   const out = document.getElementById("tryOut");
   out.classList.add("on");
@@ -1243,7 +1334,7 @@ document.getElementById("tryGo").addEventListener("click", () => {
   }
   const names = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   out.innerHTML = n
-    ? `<div class="big">${Math.round((yes / n) * 100)}%</div><div class="note">of ${n} matching days in ${city} (${names[mon - 1]}, ${rainToday ? "rain" : "no rain"} today) had rain the next day. This is plain history, not the trained model.</div>`
+    ? `<div class="big">${Math.round((yes / n) * 100)}%</div><div class="note">of ${n} matching days in ${city} (${names[mon - 1]}, ${rainToday ? "rain" : "no rain"} today) had rain the next day. This is plain history, not the trained model.</div>${cityBars(mon, rainToday)}`
     : "No matching days in the data.";
 });
 
@@ -1251,6 +1342,7 @@ fetch("ml_results.json")
   .then((r) => { if (!r.ok) throw new Error("none"); return r.json(); })
   .then((m) => {
     P2.m = m; p2Pipe(); p2Qa();
+    const ls = document.getElementById("lP2stat"); if (ls) ls.textContent = `Test F1 ${(+m.test_f1).toFixed(2)} · Recall ${(+m.test_recall).toFixed(2)} · ${m.total_fits} fits`;
     const f = (x) => (x == null ? "n/a" : (+x).toFixed(2));
     const pct = (x) => Math.max(0, Math.min(100, (+x || 0) * 100));
     const card = (v, l) => `<div class="m"><span class="v">${f(v)}</span><span class="l">${l}</span><div class="bar"><i data-w="${pct(v)}"></i></div></div>`;
@@ -1947,6 +2039,7 @@ function landingInit() {
     io.observe($("lStats"));
   } else run();
   $("tourBtn3").addEventListener("click", startTour);
+  const p1 = $("lP1stat"); if (p1) p1.textContent = `${ALL.length.toLocaleString()} rows · 3 cities · 0 rejected`;
 }
 
 /* ---------- weather effects (canvas) ---------- */
@@ -2077,7 +2170,7 @@ function fxAuto() {
 
 /* ---------- guided tour ---------- */
 const TOUR = [
-  { target: "top", tab: null, t: "Welcome to WeatherLens", x: "A dashboard built on top of an ETL and EDA pipeline. Daily weather of Lahore, Karachi and Islamabad from 2020 to 2025. Further down, the city buttons and year boxes filter everything. The weather effect in the top bar follows the season." },
+  { target: "top", tab: null, t: "Welcome to WeatherLens", x: "Two projects on one dataset: an ETL and EDA dashboard (Project 1) and a rain prediction model (Project 2). First, the dashboard built on top of an ETL and EDA pipeline. Daily weather of Lahore, Karachi and Islamabad from 2020 to 2025. Further down, the city buttons and year boxes filter everything. The weather effect in the top bar follows the season." },
   { target: "pipeline", tab: null, t: "1. How the data was built", x: "Extract the data from the Open-Meteo API, transform and validate it with pandas and Pydantic, load it into a SQLite database and a CSV file, analyse it with EDA, then publish it to this page." },
   { target: "kpis", tab: null, t: "2. Key numbers", x: "These cards react to the filters: days of data, average temperature, the hottest day and the share of rainy days (1 mm or more)." },
   { target: "insightsBox", tab: null, t: "3. What the data says", x: "Plain sentences generated from the data: hottest and coldest month, wettest month, and which city is steadiest." },
@@ -2091,7 +2184,12 @@ const TOUR = [
   { target: "p-trend", tab: "p-trend", t: "11. Yearly trend", x: "The average temperature of each year with a fitted trend line. The slope shows the direction, but a short record is only a hint." },
   { target: "month", tab: "month", t: "12. Month guide", x: "Pick a month to see which city is warmest, coolest, driest or wettest, and which one is the comfort pick closest to 24 °C." },
   { target: "day", tab: "day", t: "13. Any date", x: "Choose any day from 2020 to 2025 and see the weather in all three cities on that day." },
-  { target: "about", tab: "about", t: "14. About the project", x: "Every Python file explained in order, the Pydantic validation rules and the tech stack. That is the full story from API to dashboard." },
+  { target: "about", tab: "about", t: "14. About Project 1", x: "Every Python file explained in order, the Pydantic validation rules and the tech stack. That is the full story from API to dashboard." },
+  { target: "proj2", tab: null, proj: 2, t: "15. Project 2: rain prediction", x: "The second project uses the same data to predict whether it will rain tomorrow, with one scikit-learn Pipeline." },
+  { target: "p2pipe", tab: null, proj: 2, t: "16. How the model was built", x: "Split off the test set first, build one Pipeline (preprocessing plus model), search the best settings with cross-validation, test once, then save with joblib." },
+  { target: "p2res", tab: null, proj: 2, t: "17. Results", x: "Scores on the held-out test set, compared with a baseline that always says no rain, plus the confusion matrix and the features the model relies on." },
+  { target: "p2try", tab: null, proj: 2, t: "18. Try it", x: "Pick a city, a month and whether it rained today. The page shows how often it rained the next day in the real data." },
+  { target: "p2qa", tab: null, proj: 2, t: "19. Likely viva questions", x: "Click any question to see a short answer, with the numbers of this run filled in." },
 ];
 let tourI = -1, spotEl = null;
 function startTour() { tourI = 0; $("tour").classList.add("on"); showTour(); }
@@ -2099,6 +2197,7 @@ function endTour() { tourI = -1; $("tour").classList.remove("on"); if (spotEl) s
 function showTour() {
   const s = TOUR[tourI];
   if (spotEl) spotEl.classList.remove("spot");
+  if (s.proj === 2) setProject(2, { noScroll: true }); else setProject(1, { noScroll: true });
   if (s.tab) setTab(s.tab);
   $("tStep").textContent = `Step ${tourI + 1} of ${TOUR.length}`;
   $("tTitle").textContent = s.t; $("tText").textContent = s.x;
