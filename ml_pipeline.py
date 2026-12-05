@@ -23,7 +23,7 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (ConfusionMatrixDisplay, accuracy_score, classification_report,
-                             f1_score, precision_score, recall_score)
+                             confusion_matrix, f1_score, precision_score, recall_score)
 from sklearn.model_selection import GridSearchCV, ParameterGrid, StratifiedKFold, train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
@@ -133,6 +133,20 @@ results = {
     "test_recall": round(recall_score(y_test, pred, zero_division=0), 4),
     "test_f1": round(f1_score(y_test, pred, zero_division=0), 4),
 }
+# extra numbers for the website (confusion matrix, model comparison, top features)
+tn, fp, fn, tp = confusion_matrix(y_test, pred).ravel()
+results["confusion"] = {"tn": int(tn), "fp": int(fp), "fn": int(fn), "tp": int(tp)}
+results["best_model_name"] = type(best.named_steps["model"]).__name__
+cvr = pd.DataFrame(search.cv_results_)
+cvr["model_name"] = cvr["param_model"].map(lambda m: type(m).__name__)
+results["cv_by_model"] = {k: round(float(v), 4) for k, v in cvr.groupby("model_name")["mean_test_score"].max().items()}
+results["n_features_in"] = len(NUM + CAT)
+_m = best.named_steps["model"]
+if hasattr(_m, "feature_importances_"):
+    _names = best.named_steps["prep"].get_feature_names_out()
+    _imp = pd.Series(_m.feature_importances_, index=_names).sort_values(ascending=False).head(8)
+    results["top_features"] = [{"name": n.split("__", 1)[-1], "importance": round(float(v), 4)} for n, v in _imp.items()]
+
 print("\n=== HELD-OUT TEST SET (touched once) ===")
 print(classification_report(y_test, pred, target_names=["no rain", "rain"], zero_division=0))
 print(f"CV F1 = {results['cv_f1']}   Test F1 = {results['test_f1']}   "

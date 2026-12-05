@@ -629,6 +629,38 @@
     .p2 .cmp .row { grid-template-columns: 1fr 50px; }
     .p2 .cmp .row .t { grid-column: 1 / -1; order: 3; }
   }
+
+  /* ===== project 2 extras ===== */
+  .p2 .pipe { margin-top: 12px; }
+  .p2 .twocol { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .p2 .card { border: 1px solid var(--line); background: var(--surface); padding: 14px 16px; min-width: 0; }
+  .p2 .card h4 { font-family: var(--font-head); font-size: 1rem; margin: 0 0 4px; }
+  .p2 .card .hint2 { color: var(--muted); font-size: .82rem; margin-bottom: 10px; }
+  .p2 .cm { display: grid; grid-template-columns: 70px 1fr 1fr; grid-template-rows: auto 1fr 1fr; gap: 4px; font-size: .8rem; }
+  .p2 .cm .h { color: var(--muted); font-family: var(--font-mono); font-size: .7rem; text-align: center; align-self: end; }
+  .p2 .cm .r { color: var(--muted); font-family: var(--font-mono); font-size: .7rem; align-self: center; text-align: right; padding-right: 6px; }
+  .p2 .cm .c { padding: 16px 8px; text-align: center; border: 1px solid var(--line); background: color-mix(in srgb, var(--hl) calc(var(--a) * 1%), var(--surface)); }
+  .p2 .cm .c b { display: block; font-family: var(--font-mono); font-size: 1.5rem; }
+  .p2 .cm .c span { font-size: .72rem; color: var(--text); opacity: .75; }
+  .p2 .try { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-top: 6px; }
+  .p2 .try label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; color: var(--muted); font-family: var(--font-mono); }
+  .p2 .try select { font: inherit; font-size: .92rem; padding: 8px 10px; border: 1px solid var(--text); background: var(--surface); color: var(--text); border-radius: 3px; }
+  .p2 .try button { font: inherit; font-weight: 600; padding: 9px 16px; border: 1px solid var(--text); background: var(--text); color: var(--bg); cursor: pointer; border-radius: 3px; }
+  .p2 .tryout { margin-top: 14px; display: none; }
+  .p2 .tryout.on { display: block; }
+  .p2 .tryout .big { font-family: var(--font-mono); font-size: 2.4rem; line-height: 1; }
+  .p2 .gloss { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+  .p2 .gloss .card b { color: var(--hl); font-family: var(--font-mono); font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; }
+  .p2 .gloss .card p { margin: 6px 0 0; font-size: .88rem; color: var(--muted); }
+  .p2 details { border: 1px solid var(--line); background: var(--surface); margin-top: -1px; }
+  .p2 details summary { cursor: pointer; padding: 12px 16px; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  .p2 details summary::-webkit-details-marker { display: none; }
+  .p2 details summary::after { content: "+"; font-family: var(--font-mono); color: var(--hl); }
+  .p2 details[open] summary::after { content: "\2013"; }
+  .p2 details .a { padding: 0 16px 14px; color: var(--muted); font-size: .92rem; line-height: 1.6; }
+  .p2 details .a code { font-size: .82rem; }
+  .p2 .qa { margin-top: 12px; }
+  @media (max-width: 860px) { .p2 .twocol { grid-template-columns: 1fr; } .p2 .gloss { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -808,17 +840,33 @@
       </div>
 
       <h3 class="sub">How the model was built</h3>
-      <ol class="steps">
-        <li><b>Split first</b><span><code>train_test_split</code> with <code>test_size=0.2</code>, <code>random_state=42</code> and <code>stratify</code>. The test set is locked away before anything is fitted.</span></li>
-        <li><b>Baseline</b><span>A <code>DummyClassifier</code> that always says "no rain". It shows why accuracy alone is misleading.</span></li>
-        <li><b>One Pipeline</b><span><code>ColumnTransformer</code> (imputer + scaler for numbers, one-hot for city) then the model, all inside one <code>Pipeline</code>, so nothing leaks into training.</span></li>
-        <li><b>Cross-validated search</b><span><code>GridSearchCV</code>, stratified 5-fold, Logistic Regression vs Random Forest, parameters like <code>model__C</code>, scored with F1. 16 x 5 = 80 fits.</span></li>
-        <li><b>Test once</b><span>The best Pipeline is scored on the held-out test set one time: precision, recall, F1 and a confusion matrix.</span></li>
-        <li><b>Save and reload</b><span>The whole Pipeline is saved with <code>joblib</code>. <code>predict_demo.py</code> reloads it and predicts one new row.</span></li>
-      </ol>
+      <div class="pipe" id="p2pipe"></div>
 
       <h3 class="sub">Results on the held-out test set</h3>
       <div id="p2res"></div>
+
+      <h3 class="sub">Try it: what does history say?</h3>
+      <div class="card">
+        <div class="hint2">This is a simple look-up in the real data (not the trained model): on days like this, how often did it rain the next day?</div>
+        <div class="try">
+          <label>City<select id="tryCity"></select></label>
+          <label>Month<select id="tryMonth"></select></label>
+          <label>Did it rain today?<select id="tryRain"><option value="1">Yes (1 mm or more)</option><option value="0">No</option></select></label>
+          <button type="button" id="tryGo">Check</button>
+        </div>
+        <div class="tryout" id="tryOut"></div>
+      </div>
+
+      <h3 class="sub">The metrics in plain words</h3>
+      <div class="gloss">
+        <div class="card"><b>Precision</b><p>When the model says "rain tomorrow", how often is it right? Low precision means many false alarms.</p></div>
+        <div class="card"><b>Recall</b><p>Of all the days that really had rain, how many did the model catch? Low recall means missed rain.</p></div>
+        <div class="card"><b>F1 score</b><p>One number that balances precision and recall. We use it because rainy days are rare and accuracy hides that.</p></div>
+      </div>
+
+      <h3 class="sub">Likely viva questions</h3>
+      <div class="qa" id="p2qa"></div>
+
       <div class="files"><span>Files:</span><code>ml_pipeline.py</code><code>predict_demo.py</code><code>requirements.txt</code><code>ml_output/rain_model.joblib</code></div>
     </div>
   </section>
@@ -1142,14 +1190,95 @@ function setProject(n) {
 }
 document.querySelectorAll("#projbar button").forEach((b) => b.addEventListener("click", () => setProject(+b.dataset.proj)));
 
+const P2 = { m: null };
+function p2Pipe() {
+  const m = P2.m, f = (x) => (+x).toFixed(2);
+  const rows = m ? (m.train_rows + m.test_rows).toLocaleString() + " rows" : "rain_tomorrow";
+  const step = [
+    ["Load", "Read the clean CSV from Project 1 and build the target.", "ml_pipeline.py", rows],
+    ["Split", "Test set locked away first: 80/20, stratify, random_state.", "train_test_split", m ? `${m.train_rows.toLocaleString()} / ${m.test_rows.toLocaleString()}` : "80% / 20%"],
+    ["Pipeline", "Imputer, scaler and one-hot encoder, then the model.", "Pipeline", m ? `${m.n_features_in || 10} input columns` : "ColumnTransformer"],
+    ["Search", "GridSearchCV, stratified 5-fold, scored with F1.", "GridSearchCV", m ? `${m.total_fits} fits, CV F1 ${f(m.cv_f1)}` : "16 x 5 = 80 fits"],
+    ["Test + save", "Score once on the test set, then save with joblib.", "rain_model.joblib", m ? `Test F1 ${f(m.test_f1)}` : "joblib"],
+  ];
+  document.getElementById("p2pipe").innerHTML = step.map(([t, d, c, mt], i) =>
+    `<div class="step"><div class="n">${i + 1}</div><h3>${t}</h3><p>${d}</p><code>${c}</code><span class="m">${mt}</span></div>`).join("");
+}
+function p2Qa() {
+  const m = P2.m, f = (x) => (+x).toFixed(2), pc = (x) => Math.round(x * 100) + "%";
+  const q = [
+    ["What is your target, and is this classification or regression?", `The target is <code>rain_tomorrow</code>: 1 if the next day has 1 mm of rain or more, otherwise 0. It is binary classification.${m ? " Class balance: about " + pc(m.baseline_accuracy) + " no-rain days, so rain is the minority class." : ""}`],
+    ["Why was the test set split off first, with random_state and stratify?", "So no later step ever sees the test rows. <code>random_state=42</code> makes the split repeatable. <code>stratify</code> keeps the same share of rainy days in train and test."],
+    ["Why must the scaler sit inside the Pipeline? What leaks if it does not?", "Inside a Pipeline the scaler is fitted only on the training part of each fold. If it were fitted on all data first, the mean and standard deviation of validation and test rows would leak into training."],
+    ["Why model__C and not just C?", "The Pipeline names each step. The model step is called <code>model</code>, so its parameter C is written <code>model__C</code> (step name, double underscore, parameter)."],
+    ["How many models did your search train?", `${m ? m.total_fits / 5 : 16} parameter combinations x 5 folds = ${m ? m.total_fits : 80} fits, plus one final refit of the best one on all training rows.`],
+    ["Why F1 and not accuracy?", `Rainy days are rare. A model that always says "no rain" gets ${m ? f(m.baseline_accuracy) : "high"} accuracy but F1 ${m ? f(m.baseline_f1) : "0"}. F1 balances precision and recall for the rain class.`],
+    ["Your CV score and test score differ. What does the gap tell you?", m ? `CV F1 is ${f(m.cv_f1)} and test F1 is ${f(m.test_f1)}, a gap of ${Math.abs(m.cv_f1 - m.test_f1).toFixed(2)}. A small gap means the model generalises and is not overfitting.` : "A small gap means the model generalises. A large gap, with CV much higher, means overfitting."],
+    ["When did you first touch the test set, and how many times?", "Once, at the very end, after the search had picked the best model using only the training data."],
+    ["Load your saved Pipeline and predict one new row.", "Run <code>python predict_demo.py</code>. It loads <code>ml_output/rain_model.joblib</code> with <code>joblib.load</code> and calls <code>predict</code> on a one-row DataFrame. The saved file holds the whole Pipeline, so raw columns go straight in."],
+    ["Why a random split for time data? Is that leakage?", "Our features use only today and earlier days, so no future value is used as a feature. A stricter check would be to train on early years and test on the last years, which is a good next step."],
+  ];
+  document.getElementById("p2qa").innerHTML = q.map(([a, b]) => `<details><summary>${a}</summary><div class="a">${b}</div></details>`).join("");
+}
+function p2Try() {
+  const MN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  const c = document.getElementById("tryCity"), mo = document.getElementById("tryMonth");
+  if (!c.options.length) {
+    c.innerHTML = CITIES.map((x) => `<option>${x}</option>`).join("");
+    mo.innerHTML = MN.map((x, i) => `<option value="${i + 1}">${x}</option>`).join("");
+    mo.value = new Date().getMonth() + 1;
+  }
+}
+document.getElementById("tryGo").addEventListener("click", () => {
+  const out = document.getElementById("tryOut");
+  out.classList.add("on");
+  if (!ALL.length) { out.innerHTML = "The data is still loading."; return; }
+  const city = document.getElementById("tryCity").value, mon = +document.getElementById("tryMonth").value, rainToday = document.getElementById("tryRain").value === "1";
+  const rows = BY[city]; let n = 0, yes = 0;
+  for (let i = 0; i < rows.length - 1; i++) {
+    const r = rows[i], nx = rows[i + 1];
+    if (nx.day - r.day !== 1 || r.month !== mon) continue;
+    if ((r.rain >= 1) !== rainToday) continue;
+    n++; if (nx.rain >= 1) yes++;
+  }
+  const names = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  out.innerHTML = n
+    ? `<div class="big">${Math.round((yes / n) * 100)}%</div><div class="note">of ${n} matching days in ${city} (${names[mon - 1]}, ${rainToday ? "rain" : "no rain"} today) had rain the next day. This is plain history, not the trained model.</div>`
+    : "No matching days in the data.";
+});
+
 fetch("ml_results.json")
   .then((r) => { if (!r.ok) throw new Error("none"); return r.json(); })
   .then((m) => {
+    P2.m = m; p2Pipe(); p2Qa();
     const f = (x) => (x == null ? "n/a" : (+x).toFixed(2));
     const pct = (x) => Math.max(0, Math.min(100, (+x || 0) * 100));
     const card = (v, l) => `<div class="m"><span class="v">${f(v)}</span><span class="l">${l}</span><div class="bar"><i data-w="${pct(v)}"></i></div></div>`;
     const row = (label, v, us) => `<div class="row${us ? " us" : ""}"><span>${label}</span><div class="t"><i data-w="${pct(v)}"></i></div><span class="n">${f(v)}</span></div>`;
     const gap = Math.abs((m.cv_f1 || 0) - (m.test_f1 || 0));
+    let extra = "";
+    const cm = m.confusion;
+    if (cm) {
+      const mx = Math.max(cm.tn, cm.fp, cm.fn, cm.tp);
+      const cell = (v, l) => `<div class="c" style="--a:${Math.round((v / mx) * 70)}"><b>${v.toLocaleString()}</b><span>${l}</span></div>`;
+      const cmHtml = `<div class="card"><h4>Confusion matrix</h4><div class="hint2">Rows are what really happened, columns are what the model said.</div>
+        <div class="cm"><div></div><div class="h">said NO RAIN</div><div class="h">said RAIN</div>
+        <div class="r">really<br>no rain</div>${cell(cm.tn, "correct")}${cell(cm.fp, "false alarm")}
+        <div class="r">really<br>rain</div>${cell(cm.fn, "missed rain")}${cell(cm.tp, "caught rain")}</div></div>`;
+      let right = "";
+      if (m.top_features && m.top_features.length) {
+        const mxf = Math.max(...m.top_features.map((x) => x.importance));
+        right = `<div class="card"><h4>What the model looks at</h4><div class="hint2">Top features by importance (${m.best_model_name}).</div>` +
+          m.top_features.map((x) => `<div class="row" style="display:grid;grid-template-columns:150px 1fr 48px;gap:10px;align-items:center;padding:4px 0;font-size:.84rem"><span>${x.name}</span><div class="t" style="height:10px;background:var(--surface-2)"><i data-w="${(x.importance / mxf) * 100}" style="display:block;height:100%;width:0;background:var(--hl);transition:width .9s"></i></div><span class="n" style="font-family:var(--font-mono);text-align:right">${x.importance.toFixed(2)}</span></div>`).join("") + `</div>`;
+      } else if (m.cv_by_model) right = "";
+      extra = `<div class="twocol">${cmHtml}${right}</div>`;
+    }
+    let models = "";
+    if (m.cv_by_model) {
+      const best = Math.max(...Object.values(m.cv_by_model));
+      models = `<div class="cmp">` + Object.entries(m.cv_by_model).sort((a, b) => b[1] - a[1]).map(([k, v]) =>
+        row(`${k.replace("Classifier", "").replace("Regression", " Regression")} (best CV F1)`, v, v === best)).join("") + `</div>`;
+    }
     document.getElementById("p2res").innerHTML =
       `<div class="met">${card(m.test_f1, "Test F1 (rain days)")}${card(m.test_recall, "Recall: rainy days caught")}${card(m.test_precision, "Precision: alarms that were right")}${card(m.cv_f1, "Cross-validated F1 (training)")}</div>
       <div class="cmp">
@@ -1158,14 +1287,14 @@ fetch("ml_results.json")
         ${row("Our model: test accuracy", m.test_accuracy, true)}
         ${row("Our model: test F1", m.test_f1, true)}
       </div>
-      <div class="insight">The baseline looks good on accuracy but finds no rainy day at all (F1 ${f(m.baseline_f1)}). Our model catches about ${Math.round(pct(m.test_recall))}% of the rainy days. Cross-validated F1 and test F1 differ by only ${gap.toFixed(2)}, so the model is not overfitting. ${m.total_fits} fits were run, seed ${m.seed}.</div>
-      <div class="pics">
-        <figure><img src="ml_confusion_matrix.png" alt="Confusion matrix on the test set" onerror="this.parentNode.remove()"><figcaption>Confusion matrix (test set)</figcaption></figure>
-        <figure><img src="ml_feature_importance.png" alt="Top features" onerror="this.parentNode.remove()"><figcaption>Most important features</figcaption></figure>
-      </div>`;
+      ${models}
+      ${extra}
+      <div class="insight">The baseline looks good on accuracy but finds no rainy day at all (F1 ${f(m.baseline_f1)}). Our model${m.best_model_name ? " (" + m.best_model_name + ")" : ""} catches about ${Math.round(pct(m.test_recall))}% of the rainy days. Cross-validated F1 and test F1 differ by only ${gap.toFixed(2)}, so the model is not overfitting. ${m.total_fits} fits were run, seed ${m.seed}.</div>
+      ${cm ? "" : `<div class="pics"><figure><img src="ml_confusion_matrix.png" alt="Confusion matrix" onerror="this.parentNode.remove()"><figcaption>Confusion matrix (test set)</figcaption></figure><figure><img src="ml_feature_importance.png" alt="Top features" onerror="this.parentNode.remove()"><figcaption>Most important features</figcaption></figure></div>`}`;
     requestAnimationFrame(() => setTimeout(() => document.querySelectorAll("#p2res [data-w]").forEach((e) => { e.style.width = e.dataset.w + "%"; }), 60));
   })
   .catch(() => {
+    p2Pipe(); p2Qa();
     document.getElementById("p2res").innerHTML = '<div class="pending">Results will appear here once <code>ml_results.json</code> (copied from <code>ml_output/results.json</code>) is added next to this page.</div>';
   });
 
@@ -1192,6 +1321,7 @@ function init(data) {
     BY[city].sort((a, b) => a.day - b.day);
   }
   selected = new Set(CITIES);
+  if (typeof p2Try === "function") p2Try();
   const years = [...new Set(ALL.map((r) => r.year))].sort();
   YEARS = years;
 
