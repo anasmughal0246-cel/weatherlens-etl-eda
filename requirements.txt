@@ -1,4 +1,6 @@
 requests
 pandas
 pydantic
+pydantic-settings
 matplotlib
+streamlit

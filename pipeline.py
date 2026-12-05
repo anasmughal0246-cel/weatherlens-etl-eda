@@ -2,7 +2,7 @@ import pandas as pd
 
 import config
 from extract import extract
-from load import load
+from load import load, load_csv
 from transform import transform
 
 all_good = []
@@ -16,10 +16,13 @@ for city, (lat, lon) in config.CITIES.items():
     all_good.append(good)
     all_bad.append(bad)
 
-load(pd.concat(all_good, ignore_index=True), "daily_weather")
+clean = pd.concat(all_good, ignore_index=True)
+load(clean, "daily_weather")       # SQLite (used by the dashboard / Project 2)
+load_csv(clean)                    # CSV  (data/weather_clean.csv)
 
 rejected = pd.concat(all_bad, ignore_index=True)
 if not rejected.empty:
     load(rejected.astype(str), "rejected_rows")
+    load_csv(rejected, config.REJECTED_CSV_PATH)
 
-print("Done! Data saved in", config.DB_PATH)
+print("Done! Data saved in", config.DB_PATH, "and", config.CSV_PATH)

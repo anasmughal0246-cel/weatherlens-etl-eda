@@ -1,10 +1,29 @@
 from pathlib import Path
 
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 ROOT = Path(__file__).parent
 DB_PATH = ROOT / "weather.db"
 FIG_DIR = ROOT / "figures"
+DATA_DIR = ROOT / "data"
+CSV_PATH = DATA_DIR / "weather_clean.csv"          # clean rows
+REJECTED_CSV_PATH = DATA_DIR / "rejected_rows.csv"  # rows that failed Pydantic
 
-API_URL = "https://archive-api.open-meteo.com/v1/archive"
+
+class Settings(BaseSettings):
+    """Secrets and URLs are read from the .env file (never written in the code)."""
+
+    # Free Open-Meteo needs no key, so API_KEY is optional.
+    # Paid/commercial Open-Meteo plans give a key: put it in .env as API_KEY=...
+    api_key: str | None = None
+    api_url: str = "https://archive-api.open-meteo.com/v1/archive"
+
+    model_config = SettingsConfigDict(env_file=ROOT / ".env", extra="ignore")
+
+
+settings = Settings()
+API_URL = settings.api_url
+API_KEY = settings.api_key
 
 # city: (latitude, longitude)
 CITIES = {

@@ -12,6 +12,23 @@ def load(df, table="daily_weather"):
     conn.close()
 
 
+def load_csv(df, path=config.CSV_PATH):
+    """Save a DataFrame to a CSV file.
+
+    index=False  -> do not write the 0,1,2... row numbers as an extra column.
+    The file is overwritten on every run (mode 'w'), so running the pipeline
+    twice never adds duplicate rows.
+    """
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(path, index=False)
+    print(f"  CSV saved: {path} ({len(df)} rows)")
+
+
+def read_csv(path=config.CSV_PATH):
+    """Reload the CSV; parse_dates turns the 'date' text back into real dates."""
+    return pd.read_csv(path, parse_dates=["date"])
+
+
 def read_all(table="daily_weather"):
     """Read the table back as a DataFrame. Use this in Project 2 and 3."""
     conn = sqlite3.connect(config.DB_PATH)
