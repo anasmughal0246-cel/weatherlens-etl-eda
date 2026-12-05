@@ -687,6 +687,37 @@
   .p2 .cities3 .t { height: 12px; background: var(--surface-2); }
   .p2 .cities3 .t i { display: block; height: 100%; background: var(--hl); }
   .p2 .cities3 .n { font-family: var(--font-mono); text-align: right; }
+
+  /* ===== print / PDF ===== */
+  .printlink { background: none; border: 0; padding: 0; font: inherit; color: var(--hl); text-decoration: underline; cursor: pointer; }
+  @media (max-width: 700px) { #printBtn { display: none; } }
+  @media print {
+    @page { size: A4; margin: 14mm 12mm; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; animation: none !important; }
+    html, body { background: #fff !important; }
+    #fx, #progress, #tour, .topbar, .projbar, .tabs, .pnav, .l-cta, .features-note, #explore, .backtop, .printlink, #dl, .try button, #dlJson,
+    #chips, .hero .cta, #fxNote, footer br { display: none !important; }
+    .reveal { opacity: 1 !important; transform: none !important; }
+    .box, .card, .step, .l-card, .met .m, .cm, .insight, details, figure, .row, .kpi, .feat { break-inside: avoid; page-break-inside: avoid; box-shadow: none !important; }
+    .landing { padding: 8mm 0 !important; }
+    .landing, .landing h1, .landing .lead, .landing .l-trust { color: #111 !important; background: #fff !important; }
+    .lglass { border: 1px solid #bbb !important; background: #fff !important; }
+    .tabs, .panel:not(.active) { display: none !important; }
+    body:not(.p2on) #proj2 { display: none !important; }
+    canvas { max-width: 100% !important; height: auto !important; }
+    .wrap { max-width: 100% !important; padding: 0 !important; }
+    a[href]::after { content: none !important; }
+    .pipe { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; }
+    .pipe .step:not(:last-child)::after { display: none !important; }
+    #lSpark path { clip-path: none !important; animation: none !important; }
+    /* Project 2 view: print only the Project 2 page */
+    body.p2on .landing, body.p2on .l-stats, body.p2on .l-data { display: none !important; }
+    body.p2on main > *:not(#proj2) { display: none !important; }
+    body.p2on #proj2::before { content: "WeatherLens  |  Project 2: rain prediction  |  Lahore, Karachi, Islamabad, 2020 to 2025"; display: block; font-family: var(--font-mono); font-size: .75rem; color: #555; padding-bottom: 8px; border-bottom: 1px solid #999; margin-bottom: 10px; }
+    .p2 .pics, .p2 .twocol { break-inside: avoid; }
+    .p2 .box, .panel .box { break-inside: auto !important; page-break-inside: auto !important; }
+    .p2 h3.sub { break-after: avoid; }
+  }
 </style>
 </head>
 <body>
@@ -716,6 +747,7 @@
         <option value="off">Weather: Off</option>
       </select>
       <button class="iconbtn primary" id="tourBtn2" type="button">Guided tour</button>
+      <button class="iconbtn" id="printBtn" type="button" title="Print this view or save it as PDF">Print / PDF</button>
       <button class="iconbtn" id="themeBtn" type="button" aria-label="Switch light and dark mode">Dark mode</button>
     </div>
   </div>
@@ -1156,7 +1188,7 @@
     </div>
   </div>
 
-  <footer>WeatherLens | ETL, EDA and ML projects | Data: Open-Meteo<br><a class="backtop" href="#top">Back to top</a></footer>
+  <footer>WeatherLens | ETL, EDA and ML projects | Data: Open-Meteo<br><button type="button" class="printlink" id="printBtn2">Print / save as PDF</button> &middot; <a class="backtop" href="#top">Back to top</a></footer>
 </main>
 
 <div id="tour" role="dialog" aria-live="polite" aria-label="Guided tour">
@@ -1370,6 +1402,29 @@ fetch("ml_results.json")
     p2Pipe();
     document.getElementById("p2res").innerHTML = '<div class="pending">Results will appear here once <code>ml_results.json</code> (copied from <code>ml_output/results.json</code>) is added next to this page.</div>';
   });
+
+/* ---------- print / PDF ---------- */
+(function () {
+  let restore = null;
+  function prep() {
+    const root = document.documentElement;
+    restore = root.getAttribute("data-theme");
+    root.setAttribute("data-theme", "light");          // print on white even in dark mode
+    document.querySelectorAll(".reveal").forEach((e) => e.classList.add("in"));
+    document.querySelectorAll("#p2res [data-w]").forEach((e) => { e.style.width = e.dataset.w + "%"; });
+    Object.values(charts).forEach((c) => { try { c.resize(); } catch (e) {} });
+  }
+  function done() {
+    const root = document.documentElement;
+    if (restore === null) root.removeAttribute("data-theme"); else root.setAttribute("data-theme", restore);
+    Object.values(charts).forEach((c) => { try { c.resize(); } catch (e) {} });
+  }
+  window.addEventListener("beforeprint", prep);
+  window.addEventListener("afterprint", done);
+  const go = () => window.print();
+  document.getElementById("printBtn").addEventListener("click", go);
+  document.getElementById("printBtn2").addEventListener("click", go);
+})();
 
 /* ---------- load ---------- */
 fetch("data.json")
