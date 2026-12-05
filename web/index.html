@@ -936,9 +936,6 @@
         <div class="card"><b>F1 score</b><p>One number that balances precision and recall. We use it because rainy days are rare and accuracy hides that.</p></div>
       </div>
 
-      <h3 class="sub">Likely viva questions</h3>
-      <div class="qa" id="p2qa"></div>
-
       <div class="files"><a href="ml_results.json" download id="dlJson" style="color:var(--hl)">Download results (JSON)</a><span>Files:</span><code>ml_pipeline.py</code><code>predict_demo.py</code><code>requirements.txt</code><code>ml_output/rain_model.joblib</code></div>
     </div>
   </section>
@@ -1284,22 +1281,6 @@ function p2Pipe() {
   document.getElementById("p2pipe").innerHTML = step.map(([t, d, c, mt], i) =>
     `<div class="step"><div class="n">${i + 1}</div><h3>${t}</h3><p>${d}</p><code>${c}</code><span class="m">${mt}</span></div>`).join("");
 }
-function p2Qa() {
-  const m = P2.m, f = (x) => (+x).toFixed(2), pc = (x) => Math.round(x * 100) + "%";
-  const q = [
-    ["What is your target, and is this classification or regression?", `The target is <code>rain_tomorrow</code>: 1 if the next day has 1 mm of rain or more, otherwise 0. It is binary classification.${m ? " Class balance: about " + pc(m.baseline_accuracy) + " no-rain days, so rain is the minority class." : ""}`],
-    ["Why was the test set split off first, with random_state and stratify?", "So no later step ever sees the test rows. <code>random_state=42</code> makes the split repeatable. <code>stratify</code> keeps the same share of rainy days in train and test."],
-    ["Why must the scaler sit inside the Pipeline? What leaks if it does not?", "Inside a Pipeline the scaler is fitted only on the training part of each fold. If it were fitted on all data first, the mean and standard deviation of validation and test rows would leak into training."],
-    ["Why model__C and not just C?", "The Pipeline names each step. The model step is called <code>model</code>, so its parameter C is written <code>model__C</code> (step name, double underscore, parameter)."],
-    ["How many models did your search train?", `${m ? m.total_fits / 5 : 16} parameter combinations x 5 folds = ${m ? m.total_fits : 80} fits, plus one final refit of the best one on all training rows.`],
-    ["Why F1 and not accuracy?", `Rainy days are rare. A model that always says "no rain" gets ${m ? f(m.baseline_accuracy) : "high"} accuracy but F1 ${m ? f(m.baseline_f1) : "0"}. F1 balances precision and recall for the rain class.`],
-    ["Your CV score and test score differ. What does the gap tell you?", m ? `CV F1 is ${f(m.cv_f1)} and test F1 is ${f(m.test_f1)}, a gap of ${Math.abs(m.cv_f1 - m.test_f1).toFixed(2)}. A small gap means the model generalises and is not overfitting.` : "A small gap means the model generalises. A large gap, with CV much higher, means overfitting."],
-    ["When did you first touch the test set, and how many times?", "Once, at the very end, after the search had picked the best model using only the training data."],
-    ["Load your saved Pipeline and predict one new row.", "Run <code>python predict_demo.py</code>. It loads <code>ml_output/rain_model.joblib</code> with <code>joblib.load</code> and calls <code>predict</code> on a one-row DataFrame. The saved file holds the whole Pipeline, so raw columns go straight in."],
-    ["Why a random split for time data? Is that leakage?", "Our features use only today and earlier days, so no future value is used as a feature. A stricter check would be to train on early years and test on the last years, which is a good next step."],
-  ];
-  document.getElementById("p2qa").innerHTML = q.map(([a, b]) => `<details><summary>${a}</summary><div class="a">${b}</div></details>`).join("");
-}
 function p2Try() {
   const MN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
   const c = document.getElementById("tryCity"), mo = document.getElementById("tryMonth");
@@ -1341,7 +1322,7 @@ document.getElementById("tryGo").addEventListener("click", () => {
 fetch("ml_results.json")
   .then((r) => { if (!r.ok) throw new Error("none"); return r.json(); })
   .then((m) => {
-    P2.m = m; p2Pipe(); p2Qa();
+    P2.m = m; p2Pipe();
     const ls = document.getElementById("lP2stat"); if (ls) ls.textContent = `Test F1 ${(+m.test_f1).toFixed(2)} · Recall ${(+m.test_recall).toFixed(2)} · ${m.total_fits} fits`;
     const f = (x) => (x == null ? "n/a" : (+x).toFixed(2));
     const pct = (x) => Math.max(0, Math.min(100, (+x || 0) * 100));
@@ -1386,7 +1367,7 @@ fetch("ml_results.json")
     requestAnimationFrame(() => setTimeout(() => document.querySelectorAll("#p2res [data-w]").forEach((e) => { e.style.width = e.dataset.w + "%"; }), 60));
   })
   .catch(() => {
-    p2Pipe(); p2Qa();
+    p2Pipe();
     document.getElementById("p2res").innerHTML = '<div class="pending">Results will appear here once <code>ml_results.json</code> (copied from <code>ml_output/results.json</code>) is added next to this page.</div>';
   });
 
@@ -2189,7 +2170,6 @@ const TOUR = [
   { target: "p2pipe", tab: null, proj: 2, t: "16. How the model was built", x: "Split off the test set first, build one Pipeline (preprocessing plus model), search the best settings with cross-validation, test once, then save with joblib." },
   { target: "p2res", tab: null, proj: 2, t: "17. Results", x: "Scores on the held-out test set, compared with a baseline that always says no rain, plus the confusion matrix and the features the model relies on." },
   { target: "p2try", tab: null, proj: 2, t: "18. Try it", x: "Pick a city, a month and whether it rained today. The page shows how often it rained the next day in the real data." },
-  { target: "p2qa", tab: null, proj: 2, t: "19. Likely viva questions", x: "Click any question to see a short answer, with the numbers of this run filled in." },
 ];
 let tourI = -1, spotEl = null;
 function startTour() { tourI = 0; $("tour").classList.add("on"); showTour(); }
