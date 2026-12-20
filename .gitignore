@@ -4,3 +4,6 @@ figures/
 .venv/
 .env
 weather.db
+mlflow.db
+mlartifacts/
+mlruns/

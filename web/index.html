@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WeatherLens</title>
-<meta name="description" content="Two projects on one dataset: an ETL and EDA dashboard of daily weather in Lahore, Karachi and Islamabad (2020 to 2025), and a scikit-learn model that predicts rain for tomorrow.">
+<meta name="description" content="Three projects on one dataset: an ETL and EDA dashboard of daily weather in Lahore, Karachi and Islamabad (2020 to 2025), a scikit-learn model that predicts rain for tomorrow, and a PyTorch neural network tracked with MLflow.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
@@ -577,9 +577,24 @@
   .projbar button[aria-selected="true"] { background: var(--text); color: var(--bg); }
   .projbar button[aria-selected="true"] small { color: var(--bg); opacity: .8; }
   .projbar + .tabs { margin-top: 14px; }
-  #proj2 { display: none; margin-top: 14px; }
+  #proj2, #proj3 { display: none; margin-top: 14px; }
   body.p2on #proj2 { display: block; }
-  body.p2on #tabs, body.p2on .panel { display: none !important; }
+  body.p3on #proj3 { display: block; }
+  body.p2on #tabs, body.p2on .panel, body.p3on #tabs, body.p3on .panel { display: none !important; }
+  .p3 .tune { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .p3 .tune .card { padding: 16px; background: var(--surface); border: 1px solid var(--line); min-width: 0; overflow-x: auto; }
+  .p3 table.hp { border-collapse: collapse; width: 100%; font-size: .86rem; }
+  .p3 table.hp th, .p3 table.hp td { border-bottom: 1px solid var(--line); padding: 6px 8px; text-align: left; }
+  .p3 table.hp th { font-family: var(--font-mono); font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .p3 table.hp td:last-child { font-family: var(--font-mono); }
+  .p3 .chart-h { height: 300px; }
+  .p3 .mlf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 12px; }
+  .p3 .mlf > div { padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); min-width: 0; }
+  .p3 .mlf b { display: block; font-family: var(--font-mono); font-size: .78rem; color: var(--hl); letter-spacing: .06em; text-transform: uppercase; }
+  .p3 .mlf p { margin: 6px 0 0; font-size: .88rem; color: var(--muted); }
+  .l-two.three { grid-template-columns: repeat(3, 1fr); }
+  @media (max-width: 900px) { .l-two.three { grid-template-columns: 1fr; } .p3 .tune { grid-template-columns: 1fr; } .p3 .mlf { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 520px) { .p3 .mlf { grid-template-columns: 1fr; } }
   .p2 .p2head { border-top: 4px solid var(--hl); padding-top: 14px; }
   .p2 .p2head .tag { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--hl); }
   .p2 .p2head h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin: 4px 0 6px; }
@@ -703,7 +718,7 @@
     .landing, .landing h1, .landing .lead, .landing .l-trust { color: #111 !important; background: #fff !important; }
     .lglass { border: 1px solid #bbb !important; background: #fff !important; }
     .tabs, .panel:not(.active) { display: none !important; }
-    body:not(.p2on) #proj2 { display: none !important; }
+    body:not(.p2on) #proj2, body:not(.p3on) #proj3 { display: none !important; }
     canvas { max-width: 100% !important; height: auto !important; }
     .wrap { max-width: 100% !important; padding: 0 !important; }
     a[href]::after { content: none !important; }
@@ -711,8 +726,10 @@
     .pipe .step:not(:last-child)::after { display: none !important; }
     #lSpark path { clip-path: none !important; animation: none !important; }
     /* Project 2 view: print only the Project 2 page */
-    body.p2on .landing, body.p2on .l-stats, body.p2on .l-data { display: none !important; }
-    body.p2on main > *:not(#proj2) { display: none !important; }
+    body.p2on .landing, body.p2on .l-stats, body.p2on .l-data, body.p3on .landing, body.p3on .l-stats, body.p3on .l-data { display: none !important; }
+    body.p2on main > *:not(#proj2), body.p3on main > *:not(#proj3) { display: none !important; }
+    body.p3on #proj3::before { content: "WeatherLens  |  Project 3: PyTorch + MLflow  |  Lahore, Karachi, Islamabad, 2020 to 2025"; display: block; font-family: var(--font-mono); font-size: .75rem; color: #555; padding-bottom: 8px; border-bottom: 1px solid #999; margin-bottom: 8px; }
+    .p3 .tune, .p3 .mlf { break-inside: avoid; }
     body.p2on #proj2::before { content: "WeatherLens  |  Project 2: rain prediction  |  Lahore, Karachi, Islamabad, 2020 to 2025"; display: block; font-family: var(--font-mono); font-size: .75rem; color: #555; padding-bottom: 8px; border-bottom: 1px solid #999; margin-bottom: 10px; }
     .p2 .pics, .p2 .twocol { break-inside: avoid; }
     .p2 .box, .panel .box { break-inside: auto !important; page-break-inside: auto !important; }
@@ -736,6 +753,7 @@
     <nav class="pnav" aria-label="Projects">
       <button type="button" data-goproj="1">Project 1</button>
       <button type="button" data-goproj="2">Project 2</button>
+      <button type="button" data-goproj="3">Project 3</button>
     </nav>
     <div class="tools">
       <select class="iconbtn fxsel" id="fxSel" aria-label="Weather effect">
@@ -757,7 +775,7 @@
   <div class="wrap l-grid">
     <div>
       <h1>From raw weather data to <span>rain predictions</span></h1>
-      <p class="lead">Two projects on one dataset: six years (2020 to 2025) of daily weather for Lahore, Karachi and Islamabad. Project 1 collects, cleans and explores the data. Project 2 trains a machine learning model that predicts whether it will rain tomorrow.</p>
+      <p class="lead">Three projects on one dataset: six years (2020 to 2025) of daily weather for Lahore, Karachi and Islamabad. Project 1 collects, cleans and explores the data. Project 2 trains a scikit-learn model that predicts whether it will rain tomorrow. Project 3 does the same with a PyTorch neural network, tuned with Optuna and tracked with MLflow.</p>
       <div class="l-cta">
         <a class="lbtn light" href="#dashboard" data-goproj="1">Project 1: explore the data</a>
         <button class="lbtn light" type="button" data-goproj="2">Project 2: rain prediction</button>
@@ -785,9 +803,9 @@
 </div>
 
 <div class="wrap l-data">
-  <div class="l-kicker reveal">The two projects</div>
-  <h2 class="l-title reveal">One dataset, two projects</h2>
-  <div class="l-two">
+  <div class="l-kicker reveal">The three projects</div>
+  <h2 class="l-title reveal">One dataset, three projects</h2>
+  <div class="l-two three">
     <div class="l-card l-proj reveal">
       <span class="ptag">Project 1</span>
       <h3>ETL + EDA</h3>
@@ -814,6 +832,19 @@
       <div class="pstat" id="lP2stat">scikit-learn Pipeline</div>
       <button class="pbtn" type="button" data-goproj="2">Open Project 2</button>
     </div>
+    <div class="l-card l-proj p2c reveal">
+      <span class="ptag">Project 3</span>
+      <h3>Deep learning</h3>
+      <p class="pd">A PyTorch neural network for the same question, tuned and tracked.</p>
+      <ul>
+        <li>Dataset, DataLoader and a train, validation and test split</li>
+        <li>nn.Module with a full training loop and early stopping</li>
+        <li>Optuna searches the hyperparameters</li>
+        <li>Every run, metric and the final model logged in MLflow</li>
+      </ul>
+      <div class="pstat" id="lP3stat">PyTorch + Optuna + MLflow</div>
+      <button class="pbtn" type="button" data-goproj="3">Open Project 3</button>
+    </div>
   </div>
   <div class="l-flow reveal" aria-label="From data to prediction">
     <div><b>1</b><span>API</span></div><i></i>
@@ -821,7 +852,8 @@
     <div><b>3</b><span>SQLite + CSV</span></div><i></i>
     <div><b>4</b><span>EDA + dashboard</span></div><i></i>
     <div><b>5</b><span>ML Pipeline</span></div><i></i>
-    <div><b>6</b><span>Saved model</span></div>
+    <div><b>6</b><span>Saved model</span></div><i></i>
+    <div><b>7</b><span>Neural net + MLflow</span></div>
   </div>
 </div>
 
@@ -913,6 +945,7 @@
   <div class="projbar" id="projbar" role="tablist" aria-label="Project">
     <button type="button" role="tab" aria-selected="true" data-proj="1">Project 1 &middot; ETL + EDA<small>Weather pipeline and dashboard</small></button>
     <button type="button" role="tab" aria-selected="false" data-proj="2">Project 2 &middot; Machine learning<small>Will it rain tomorrow? (scikit-learn Pipeline)</small></button>
+    <button type="button" role="tab" aria-selected="false" data-proj="3">Project 3 &middot; Deep learning<small>PyTorch + Optuna + MLflow</small></button>
   </div>
 
   <div class="tabs" role="tablist" id="tabs">
@@ -969,6 +1002,52 @@
       </div>
 
       <div class="files"><a href="ml_results.json" download id="dlJson" style="color:var(--hl)">Download results (JSON)</a><span>Files:</span><code>ml_pipeline.py</code><code>predict_demo.py</code><code>requirements.txt</code><code>ml_output/rain_model.joblib</code></div>
+    </div>
+  </section>
+
+  <section id="proj3" class="p2 p3">
+    <div class="box">
+      <div class="p2head">
+        <span class="tag">Project 3 &middot; PyTorch + MLflow</span>
+        <h2>The same question, with a neural network</h2>
+        <div class="hint">A PyTorch model for "will it rain tomorrow?", tuned with Optuna. Every experiment, parameter, metric and the final model is tracked with MLflow.</div>
+      </div>
+      <div class="task">
+        <div><small>Target</small><b>rain_tomorrow</b> (same as Project 2)</div>
+        <div><small>Model</small><b>Neural network</b> (nn.Module)</div>
+        <div><small>Main metric</small><b>F1 score</b> (rain is the minority class)</div>
+      </div>
+
+      <h3 class="sub">How it was built</h3>
+      <div class="pipe" id="p3pipe"></div>
+
+      <h3 class="sub">Results on the held-out test set</h3>
+      <div id="p3res"></div>
+
+      <h3 class="sub">Training curves</h3>
+      <div class="card"><div class="hint2">Loss after every epoch. The diamond marks the epoch with the lowest validation loss, which is the model we keep.</div>
+        <div class="chart-h"><canvas id="cLoss3"></canvas></div></div>
+
+      <h3 class="sub">Hyperparameter tuning with Optuna</h3>
+      <div id="p3tune"></div>
+
+      <h3 class="sub">Experiment tracking with MLflow</h3>
+      <div class="mlf">
+        <div><b>Parameters</b><p>Learning rate, layers, hidden size, dropout, batch size, weight decay, seed.</p></div>
+        <div><b>Metrics</b><p>Train and validation loss at every epoch, validation F1, and the test scores.</p></div>
+        <div><b>Artifacts</b><p>The loss curve picture and the saved preprocessor (scaler and encoder).</p></div>
+        <div><b>Model</b><p>The trained PyTorch model, logged with its input and output signature, ready to reload.</p></div>
+      </div>
+      <div class="pics"><figure><img src="mlflow_ui.png" alt="MLflow UI comparing the runs" onerror="this.parentNode.remove()"><figcaption>MLflow UI: all runs side by side</figcaption></figure></div>
+
+      <h3 class="sub">The metrics in plain words</h3>
+      <div class="gloss">
+        <div class="card"><b>Loss</b><p>How wrong the model is on average. Training tries to make it smaller. We watch it on training and on validation data.</p></div>
+        <div class="card"><b>Overfitting</b><p>The training loss keeps falling but the validation loss stops improving or rises. The model starts to memorise instead of learn.</p></div>
+        <div class="card"><b>Early stopping</b><p>Stop training when the validation loss no longer improves, and keep the weights from the best epoch.</p></div>
+      </div>
+
+      <div class="files"><a href="ml3_results.json" download id="dlJson3" style="color:var(--hl)">Download results (JSON)</a><span>Files:</span><code>dl_common.py</code><code>dl_tune.py</code><code>dl_final.py</code><code>predict_mlflow.py</code></div>
     </div>
   </section>
 
@@ -1286,9 +1365,10 @@ function setupReveal() {
 function setProject(n, opt) {
   opt = opt || {};
   document.body.classList.toggle("p2on", n === 2);
+  document.body.classList.toggle("p3on", n === 3);
   document.querySelectorAll("#projbar button").forEach((b) => b.setAttribute("aria-selected", +b.dataset.proj === n));
   document.querySelectorAll(".pnav button").forEach((b) => b.classList.toggle("on", +b.dataset.goproj === n));
-  try { history.replaceState(null, "", n === 2 ? "#project2" : location.pathname + location.search); } catch (e) {}
+  try { history.replaceState(null, "", n === 2 ? "#project2" : n === 3 ? "#project3" : location.pathname + location.search); } catch (e) {}
   if (!opt.noScroll) {
     const t = document.getElementById("projbar");
     if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: reduceMotion ? "auto" : "smooth" });
@@ -1297,6 +1377,7 @@ function setProject(n, opt) {
 }
 document.querySelectorAll("[data-goproj]").forEach((b) => b.addEventListener("click", (e) => { e.preventDefault(); setProject(+b.dataset.goproj); }));
 if (location.hash === "#project2") setProject(2, { noScroll: true });
+if (location.hash === "#project3") setProject(3, { noScroll: true });
 document.querySelectorAll("#projbar button").forEach((b) => b.addEventListener("click", () => setProject(+b.dataset.proj)));
 
 const P2 = { m: null };
@@ -1403,6 +1484,92 @@ fetch("ml_results.json")
     document.getElementById("p2res").innerHTML = '<div class="pending">Results will appear here once <code>ml_results.json</code> (copied from <code>ml_output/results.json</code>) is added next to this page.</div>';
   });
 
+/* ---------- Project 3 ---------- */
+const P3 = { m: null };
+function p3Pipe() {
+  const m = P3.m, f = (x) => (+x).toFixed(2);
+  const t = m && m.tuning && typeof m.tuning === "object" ? m.tuning : null;
+  const step = [
+    ["Data", "Dataset and DataLoader. Train, validation and test split, scaler fitted on train only.", "RainDataset", "64% / 16% / 20%"],
+    ["Model", "A small network: Linear, ReLU and Dropout layers, one output number.", "nn.Module", m && m.params ? `${m.params.n_layers} layers x ${m.params.hidden} units` : "RainNet"],
+    ["Training", "zero_grad, forward, loss, backward, step. Validation in eval mode with no_grad.", "Adam + BCE loss", m ? `stopped at epoch ${m.epochs_run}` : "early stopping"],
+    ["Tuning", "Optuna proposes hyperparameters, each trial is scored on validation F1.", "Optuna (TPE)", t ? `${t.n_trials} trials` : "trials"],
+    ["Tracking", "Parameters, metrics, artifacts and the model go into MLflow.", "MLflow", m ? `Test F1 ${f(m.test_f1)}` : "runs + model"],
+  ];
+  document.getElementById("p3pipe").innerHTML = step.map(([tt, d, c, mt], i) =>
+    `<div class="step"><div class="n">${i + 1}</div><h3>${tt}</h3><p>${d}</p><code>${c}</code><span class="m">${mt}</span></div>`).join("");
+}
+function p3Loss() {
+  const m = P3.m; if (!m || !m.history || !document.getElementById("cLoss3")) return;
+  const n = m.history.train_loss.length, labels = Array.from({ length: n }, (_, i) => i + 1);
+  const best = m.best_epoch - 1;
+  const hl = cssv("--hl"), mu = cssv("--muted");
+  makeChart("cLoss3", { type: "line", data: { labels, datasets: [
+    { label: "Train loss", data: m.history.train_loss, borderColor: mu, backgroundColor: mu, tension: .25, pointRadius: 2, borderWidth: 2 },
+    { label: "Validation loss", data: m.history.val_loss, borderColor: hl, backgroundColor: hl, tension: .25, pointRadius: labels.map((_, i) => (i === best ? 7 : 2)), pointStyle: labels.map((_, i) => (i === best ? "rectRot" : "circle")), borderWidth: 2 },
+  ] }, options: { plugins: { legend: legendOpts, tooltip: { callbacks: { title: (it) => "Epoch " + it[0].label } } }, scales: { x: { title: { display: true, text: "Epoch" } }, y: { title: { display: true, text: "Loss" } } } } });
+}
+function p3Render(m, p2) {
+  P3.m = m; p3Pipe();
+  const ls = document.getElementById("lP3stat");
+  if (ls) ls.textContent = `Test F1 ${(+m.test_f1).toFixed(2)} · ${m.tuning && m.tuning.n_trials ? m.tuning.n_trials + " Optuna trials" : "MLflow tracked"}`;
+  const f = (x) => (x == null ? "n/a" : (+x).toFixed(2));
+  const pct = (x) => Math.max(0, Math.min(100, (+x || 0) * 100));
+  const card = (v, l) => `<div class="m"><span class="v">${f(v)}</span><span class="l">${l}</span><div class="bar"><i data-w="${pct(v)}"></i></div></div>`;
+  const row = (label, v, us) => `<div class="row${us ? " us" : ""}"><span>${label}</span><div class="t"><i data-w="${pct(v)}"></i></div><span class="n">${f(v)}</span></div>`;
+  const cm = m.confusion; let extra = "";
+  if (cm) {
+    const mx = Math.max(cm.tn, cm.fp, cm.fn, cm.tp);
+    const cell = (v, l) => `<div class="c" style="--a:${Math.round((v / mx) * 70)}"><b>${v.toLocaleString()}</b><span>${l}</span></div>`;
+    extra = `<div class="twocol"><div class="card"><h4>Confusion matrix</h4><div class="hint2">Rows are what really happened, columns are what the model said.</div>
+      <div class="cm"><div></div><div class="h">said NO RAIN</div><div class="h">said RAIN</div>
+      <div class="r">really<br>no rain</div>${cell(cm.tn, "correct")}${cell(cm.fp, "false alarm")}
+      <div class="r">really<br>rain</div>${cell(cm.fn, "missed rain")}${cell(cm.tp, "caught rain")}</div></div></div>`;
+  }
+  const cmp = p2 && p2.test_f1 != null
+    ? `<div class="cmp">${row("Project 2: " + (p2.best_model_name || "scikit-learn model") + " (test F1)", p2.test_f1, false)}${row("Project 3: neural network (test F1)", m.test_f1, true)}</div>` : "";
+  let verdict = "";
+  if (p2 && p2.test_f1 != null) {
+    const d = (+m.test_f1) - (+p2.test_f1);
+    verdict = Math.abs(d) < 0.01 ? "The neural network and the scikit-learn model score about the same."
+      : d > 0 ? "The neural network scores higher than the scikit-learn model from Project 2."
+      : "The neural network does not beat the scikit-learn model from Project 2. On a small table of about 6,500 rows, tree models are often just as good or better, so this is a normal result.";
+  }
+  const over = m.val_loss_last > m.val_loss_best + 1e-4 || m.epochs_run > m.best_epoch;
+  const overTxt = over
+    ? `The validation loss was lowest at epoch ${m.best_epoch}. After that the training loss kept ${m.train_loss_last <= m.train_loss_best ? "falling" : "moving"} while the validation loss stopped improving (${f(m.val_loss_best)} at the best epoch, ${f(m.val_loss_last)} at epoch ${m.epochs_run}). That is where overfitting starts, so early stopping ended training and kept the weights from epoch ${m.best_epoch}.`
+    : `The validation loss kept improving until training ended at epoch ${m.epochs_run}, so there was no clear overfitting within the epoch limit.`;
+  document.getElementById("p3res").innerHTML =
+    `<div class="met">${card(m.test_f1, "Test F1 (rain days)")}${card(m.test_recall, "Recall: rainy days caught")}${card(m.test_precision, "Precision: alarms that were right")}${card(m.test_accuracy, "Test accuracy")}</div>
+    ${cmp}${extra}
+    <div class="insight">${verdict} ${overTxt}</div>`;
+  const t = m.tuning && typeof m.tuning === "object" ? m.tuning : null, pr = m.params || {};
+  const names = { lr: "Learning rate", hidden: "Hidden units", n_layers: "Hidden layers", dropout: "Dropout", batch_size: "Batch size", weight_decay: "Weight decay" };
+  const fmt = (k, v) => (typeof v === "number" ? (k === "lr" || k === "weight_decay" ? (+v).toExponential(2) : Number.isInteger(v) ? v : (+v).toFixed(3)) : v);
+  const ranges = t && t.ranges ? t.ranges : {};
+  document.getElementById("p3tune").innerHTML =
+    `<div class="tune"><div class="card"><h4>Search space and best values</h4>
+      <table class="hp"><tr><th>Hyperparameter</th><th>Range</th><th>Best</th></tr>
+      ${Object.keys(names).map((k) => `<tr><td>${names[k]}</td><td>${ranges[k] || "-"}</td><td>${pr[k] != null ? fmt(k, pr[k]) : "-"}</td></tr>`).join("")}</table></div>
+      <div class="card"><h4>The search</h4><div class="hint2">Optuna's TPE sampler proposes values, a median pruner stops hopeless trials early. Each trial is one MLflow run.</div>
+      <table class="hp"><tr><th>Item</th><th></th><th>Value</th></tr>
+      <tr><td>Trials (runs)</td><td></td><td>${t ? t.n_trials : "-"}</td></tr>
+      <tr><td>Completed</td><td></td><td>${t ? t.completed : "-"}</td></tr>
+      <tr><td>Pruned early</td><td></td><td>${t ? t.pruned : "-"}</td></tr>
+      <tr><td>Best validation F1</td><td></td><td>${t ? f(t.best_val_f1) : "-"}</td></tr></table></div></div>`;
+  p3Loss();
+  requestAnimationFrame(() => setTimeout(() => document.querySelectorAll("#p3res [data-w]").forEach((e) => { e.style.width = e.dataset.w + "%"; }), 60));
+}
+Promise.all([
+  fetch("ml3_results.json").then((r) => { if (!r.ok) throw new Error("none"); return r.json(); }),
+  fetch("ml_results.json").then((r) => (r.ok ? r.json() : null)).catch(() => null),
+]).then(([m, p2]) => p3Render(m, p2)).catch(() => {
+  p3Pipe();
+  document.getElementById("p3res").innerHTML = '<div class="pending">Results will appear here once <code>ml3_results.json</code> (copied from <code>dl_output/results3.json</code>) is added next to this page.</div>';
+  document.getElementById("p3tune").innerHTML = '<div class="pending">The tuning summary appears together with the results.</div>';
+});
+document.getElementById("themeBtn").addEventListener("click", () => setTimeout(p3Loss, 80));
+
 /* ---------- print / PDF ---------- */
 (function () {
   let restore = null;
@@ -1411,7 +1578,7 @@ fetch("ml_results.json")
     restore = root.getAttribute("data-theme");
     root.setAttribute("data-theme", "light");          // print on white even in dark mode
     document.querySelectorAll(".reveal").forEach((e) => e.classList.add("in"));
-    document.querySelectorAll("#p2res [data-w]").forEach((e) => { e.style.width = e.dataset.w + "%"; });
+    document.querySelectorAll("#p2res [data-w], #p3res [data-w]").forEach((e) => { e.style.width = e.dataset.w + "%"; });
     Object.values(charts).forEach((c) => { try { c.resize(); } catch (e) {} });
   }
   function done() {
@@ -2206,7 +2373,7 @@ function fxAuto() {
 
 /* ---------- guided tour ---------- */
 const TOUR = [
-  { target: "top", tab: null, t: "Welcome to WeatherLens", x: "Two projects on one dataset: an ETL and EDA dashboard (Project 1) and a rain prediction model (Project 2). First, the dashboard built on top of an ETL and EDA pipeline. Daily weather of Lahore, Karachi and Islamabad from 2020 to 2025. Further down, the city buttons and year boxes filter everything. The weather effect in the top bar follows the season." },
+  { target: "top", tab: null, t: "Welcome to WeatherLens", x: "Three projects on one dataset: an ETL and EDA dashboard (Project 1), a scikit-learn rain prediction model (Project 2) and a PyTorch neural network tracked with MLflow (Project 3). First, the dashboard built on top of an ETL and EDA pipeline. Daily weather of Lahore, Karachi and Islamabad from 2020 to 2025. Further down, the city buttons and year boxes filter everything. The weather effect in the top bar follows the season." },
   { target: "pipeline", tab: null, t: "1. How the data was built", x: "Extract the data from the Open-Meteo API, transform and validate it with pandas and Pydantic, load it into a SQLite database and a CSV file, analyse it with EDA, then publish it to this page." },
   { target: "kpis", tab: null, t: "2. Key numbers", x: "These cards react to the filters: days of data, average temperature, the hottest day and the share of rainy days (1 mm or more)." },
   { target: "insightsBox", tab: null, t: "3. What the data says", x: "Plain sentences generated from the data: hottest and coldest month, wettest month, and which city is steadiest." },
@@ -2225,6 +2392,9 @@ const TOUR = [
   { target: "p2pipe", tab: null, proj: 2, t: "16. How the model was built", x: "Split off the test set first, build one Pipeline (preprocessing plus model), search the best settings with cross-validation, test once, then save with joblib." },
   { target: "p2res", tab: null, proj: 2, t: "17. Results", x: "Scores on the held-out test set, compared with a baseline that always says no rain, plus the confusion matrix and the features the model relies on." },
   { target: "p2try", tab: null, proj: 2, t: "18. Try it", x: "Pick a city, a month and whether it rained today. The page shows how often it rained the next day in the real data." },
+  { target: "proj3", tab: null, proj: 3, t: "19. Project 3: neural network", x: "The third project answers the same question with a PyTorch neural network, tuned with Optuna and tracked with MLflow." },
+  { target: "p3res", tab: null, proj: 3, t: "20. Results", x: "Test scores of the neural network, compared with the Project 2 model, plus the confusion matrix." },
+  { target: "p3tune", tab: null, proj: 3, t: "21. Tuning and tracking", x: "Which hyperparameters Optuna searched, over what ranges, how many runs, and the best values. Every run is stored in MLflow." },
 ];
 let tourI = -1, spotEl = null;
 function startTour() { tourI = 0; $("tour").classList.add("on"); showTour(); }
@@ -2232,7 +2402,7 @@ function endTour() { tourI = -1; $("tour").classList.remove("on"); if (spotEl) s
 function showTour() {
   const s = TOUR[tourI];
   if (spotEl) spotEl.classList.remove("spot");
-  if (s.proj === 2) setProject(2, { noScroll: true }); else setProject(1, { noScroll: true });
+  if (s.proj === 2) setProject(2, { noScroll: true }); else if (s.proj === 3) setProject(3, { noScroll: true }); else setProject(1, { noScroll: true });
   if (s.tab) setTab(s.tab);
   $("tStep").textContent = `Step ${tourI + 1} of ${TOUR.length}`;
   $("tTitle").textContent = s.t; $("tText").textContent = s.x;

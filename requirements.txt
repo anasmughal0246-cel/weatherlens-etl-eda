@@ -6,3 +6,6 @@ matplotlib
 streamlit
 scikit-learn
 joblib
+torch
+mlflow
+optuna
