@@ -1,0 +1,22 @@
+{
+  "n_trials": 20,
+  "completed": 10,
+  "pruned": 10,
+  "best_val_f1": 0.6125,
+  "best_params": {
+    "lr": 0.0812324508558869,
+    "hidden": 16,
+    "n_layers": 1,
+    "dropout": 0.2623782158161189,
+    "batch_size": 128,
+    "weight_decay": 3.6138942712165278e-06
+  },
+  "ranges": {
+    "lr": "1e-4 to 1e-1 (log)",
+    "hidden": "16, 32, 64, 128",
+    "n_layers": "1 to 3",
+    "dropout": "0.0 to 0.5",
+    "batch_size": "32, 64, 128",
+    "weight_decay": "1e-6 to 1e-2 (log)"
+  }
+}

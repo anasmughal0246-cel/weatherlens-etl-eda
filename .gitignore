@@ -1,9 +1,8 @@
 __pycache__/
-figures/
 *.pyc
 .venv/
 .env
-weather.db
+figures/
 mlflow.db
 mlartifacts/
 mlruns/

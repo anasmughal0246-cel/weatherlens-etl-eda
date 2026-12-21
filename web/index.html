@@ -1537,7 +1537,7 @@ function p3Render(m, p2) {
   }
   const over = m.val_loss_last > m.val_loss_best + 1e-4 || m.epochs_run > m.best_epoch;
   const overTxt = over
-    ? `The validation loss was lowest at epoch ${m.best_epoch}. After that the training loss kept ${m.train_loss_last <= m.train_loss_best ? "falling" : "moving"} while the validation loss stopped improving (${f(m.val_loss_best)} at the best epoch, ${f(m.val_loss_last)} at epoch ${m.epochs_run}). That is where overfitting starts, so early stopping ended training and kept the weights from epoch ${m.best_epoch}.`
+    ? `The validation loss was lowest at epoch ${m.best_epoch} (${f(m.val_loss_best)}). After that it did not improve again (${f(m.val_loss_last)} at epoch ${m.epochs_run}), while the training loss did not get worse (${f(m.train_loss_best)} at the best epoch, ${f(m.train_loss_last)} at epoch ${m.epochs_run}). This is mild overfitting: the model starts to fit the training data better than new data. Early stopping ended training and kept the weights from epoch ${m.best_epoch}.`
     : `The validation loss kept improving until training ended at epoch ${m.epochs_run}, so there was no clear overfitting within the epoch limit.`;
   document.getElementById("p3res").innerHTML =
     `<div class="met">${card(m.test_f1, "Test F1 (rain days)")}${card(m.test_recall, "Recall: rainy days caught")}${card(m.test_precision, "Precision: alarms that were right")}${card(m.test_accuracy, "Test accuracy")}</div>

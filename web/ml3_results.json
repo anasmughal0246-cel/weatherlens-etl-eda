@@ -1,0 +1,77 @@
+{
+  "framework": "PyTorch",
+  "tracking": "MLflow",
+  "tuning": {
+    "n_trials": 20,
+    "completed": 10,
+    "pruned": 10,
+    "best_val_f1": 0.6125,
+    "best_params": {
+      "lr": 0.0812324508558869,
+      "hidden": 16,
+      "n_layers": 1,
+      "dropout": 0.2623782158161189,
+      "batch_size": 128,
+      "weight_decay": 3.6138942712165278e-06
+    },
+    "ranges": {
+      "lr": "1e-4 to 1e-1 (log)",
+      "hidden": "16, 32, 64, 128",
+      "n_layers": "1 to 3",
+      "dropout": "0.0 to 0.5",
+      "batch_size": "32, 64, 128",
+      "weight_decay": "1e-6 to 1e-2 (log)"
+    }
+  },
+  "params": {
+    "lr": 0.0812324508558869,
+    "hidden": 16,
+    "n_layers": 1,
+    "dropout": 0.2623782158161189,
+    "batch_size": 128,
+    "weight_decay": 3.6138942712165278e-06
+  },
+  "best_epoch": 5,
+  "epochs_run": 10,
+  "train_loss_best": 0.8433,
+  "val_loss_best": 0.7604,
+  "train_loss_last": 0.8247,
+  "val_loss_last": 0.8062,
+  "test_accuracy": 0.8152,
+  "test_precision": 0.5143,
+  "test_recall": 0.7795,
+  "test_f1": 0.6197,
+  "confusion": {
+    "tn": 874,
+    "fp": 187,
+    "fn": 56,
+    "tp": 198
+  },
+  "history": {
+    "train_loss": [
+      0.9237,
+      0.86,
+      0.8587,
+      0.8342,
+      0.8433,
+      0.831,
+      0.8484,
+      0.8549,
+      0.843,
+      0.8247
+    ],
+    "val_loss": [
+      0.8027,
+      0.8351,
+      0.7821,
+      0.8002,
+      0.7604,
+      0.7654,
+      0.7812,
+      0.792,
+      0.7821,
+      0.8062
+    ]
+  },
+  "run_id": "fc3cb23bdb6d4ae4bff0de9d82df7151"
+}
