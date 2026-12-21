@@ -23,13 +23,18 @@ from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from torch import nn
 from torch.utils.data import DataLoader, Dataset
 
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "project1_etl_eda"))   # Project 1 code: config.py, load.py
 import config
 from load import read_csv
 
 SEED = 42
 EXPERIMENT = "rain-tomorrow-pytorch"
-TRACKING_URI = "sqlite:///" + (config.ROOT / "mlflow.db").as_posix()   # all runs live in mlflow.db
-OUT_DIR = config.ROOT / "dl_output"
+TRACKING_URI = "sqlite:///" + (HERE / "mlflow.db").as_posix()   # all runs live in mlflow.db
+OUT_DIR = HERE / "dl_output"
 OUT_DIR.mkdir(exist_ok=True)
 NUM = ["temperature_2m_max", "temperature_2m_min", "temperature_2m_mean", "precipitation_sum",
        "wind_speed_10m_max", "temp_range", "rain_yesterday", "rain_last_3days", "month"]

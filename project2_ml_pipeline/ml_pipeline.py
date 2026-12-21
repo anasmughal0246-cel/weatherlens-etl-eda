@@ -28,12 +28,17 @@ from sklearn.model_selection import GridSearchCV, ParameterGrid, StratifiedKFold
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parent / "project1_etl_eda"))   # Project 1 code: config.py, load.py
 import config
 from load import read_csv
 
 SEED = 42                      # one seed everywhere -> same result on every run
 N_FOLDS = 5
-OUT_DIR = config.ROOT / "ml_output"
+OUT_DIR = HERE / "ml_output"
 OUT_DIR.mkdir(exist_ok=True)
 
 # ------------------------------------------------------------ 1. data + target

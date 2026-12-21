@@ -5,6 +5,7 @@ Run this on your computer after pipeline.py:
 """
 import json
 
+import config
 from load import read_all
 
 df = read_all()
@@ -22,7 +23,7 @@ for city, g in df.groupby("city"):
         "wind": g["wind_speed_10m_max"].round(1).tolist(),
     }
 
-with open("web/data.json", "w") as f:
+with open(config.ROOT.parent / "web" / "data.json", "w") as f:
     json.dump(data, f, separators=(",", ":"))
 
 print("Saved web/data.json with", len(df), "rows")

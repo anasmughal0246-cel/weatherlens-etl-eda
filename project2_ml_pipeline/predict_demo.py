@@ -2,9 +2,9 @@
 import joblib
 import pandas as pd
 
-import config
+from pathlib import Path
 
-model = joblib.load(config.ROOT / "ml_output" / "rain_model.joblib")
+model = joblib.load(Path(__file__).resolve().parent / "ml_output" / "rain_model.joblib")
 
 # one new day: hot, humid-season Lahore day that already had some rain
 new_row = pd.DataFrame([{
