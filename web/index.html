@@ -689,6 +689,13 @@
   .l-proj .pd { color: var(--muted); margin-top: 4px; }
   .l-proj .pstat { margin-top: 16px; padding: 10px 12px; border-left: 3px solid var(--hl); background: var(--surface-2); font-family: var(--font-mono); font-size: .88rem; }
   .l-proj .pbtn { margin-top: 14px; align-self: flex-start; font: inherit; font-weight: 600; padding: 10px 18px; border: 1px solid var(--text); background: var(--text); color: var(--bg); cursor: pointer; border-radius: 3px; }
+  .l-proj .pbtns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .l-proj .pbtns .pbtn { margin-top: 0; }
+  .l-proj .pbtn.alt { background: transparent; color: var(--text); }
+  .l-proj .pbtn.alt:hover { color: #fff; }
+  .tourproj { margin-top: 10px; font: inherit; font-weight: 700; padding: 8px 16px; border: 1px solid var(--text); background: var(--text); color: var(--bg); border-radius: 3px; cursor: pointer; }
+  .tourproj:hover { background: var(--hl); border-color: var(--hl); color: #fff; }
+  @media print { .tourproj { display: none; } }
   .l-proj .pbtn:hover { background: var(--hl); border-color: var(--hl); color: #fff; }
   .l-flow { display: flex; align-items: stretch; gap: 0; margin-top: 18px; border: 1px solid var(--line); background: var(--surface); overflow: hidden; }
   .l-flow > div { flex: 1; padding: 14px 10px; text-align: center; display: grid; gap: 4px; min-width: 0; }
@@ -779,9 +786,10 @@
       <div class="l-cta">
         <a class="lbtn light" href="#dashboard" data-goproj="1">Project 1: explore the data</a>
         <button class="lbtn light" type="button" data-goproj="2">Project 2: rain prediction</button>
+        <button class="lbtn light" type="button" data-goproj="3">Project 3: PyTorch + MLflow</button>
         <button class="lbtn ghost" id="tourBtn3" type="button">Take the guided tour</button>
       </div>
-      <div class="l-trust">Open-Meteo API &middot; pandas + Pydantic &middot; SQLite + CSV &middot; scikit-learn Pipeline</div>
+      <div class="l-trust">Open-Meteo API &middot; pandas + Pydantic &middot; SQLite + CSV &middot; scikit-learn Pipeline &middot; PyTorch + Optuna + MLflow</div>
     </div>
     <aside class="lglass" aria-label="Average temperature through the year">
       <div class="lab">Fig. 1 &nbsp;Average temperature by month</div>
@@ -817,7 +825,7 @@
         <li>This interactive dashboard with 12 views</li>
       </ul>
       <div class="pstat" id="lP1stat">-</div>
-      <button class="pbtn" type="button" data-goproj="1">Open Project 1</button>
+      <div class="pbtns"><button class="pbtn" type="button" data-goproj="1">Open Project 1</button><button class="pbtn alt" type="button" data-tour="1">Guided tour</button></div>
     </div>
     <div class="l-card l-proj p2c reveal">
       <span class="ptag">Project 2</span>
@@ -830,7 +838,7 @@
         <li>Model saved with joblib and reloaded to predict</li>
       </ul>
       <div class="pstat" id="lP2stat">scikit-learn Pipeline</div>
-      <button class="pbtn" type="button" data-goproj="2">Open Project 2</button>
+      <div class="pbtns"><button class="pbtn" type="button" data-goproj="2">Open Project 2</button><button class="pbtn alt" type="button" data-tour="2">Guided tour</button></div>
     </div>
     <div class="l-card l-proj p2c reveal">
       <span class="ptag">Project 3</span>
@@ -843,7 +851,7 @@
         <li>Every run, metric and the final model logged in MLflow</li>
       </ul>
       <div class="pstat" id="lP3stat">PyTorch + Optuna + MLflow</div>
-      <button class="pbtn" type="button" data-goproj="3">Open Project 3</button>
+      <div class="pbtns"><button class="pbtn" type="button" data-goproj="3">Open Project 3</button><button class="pbtn alt" type="button" data-tour="3">Guided tour</button></div>
     </div>
   </div>
   <div class="l-flow reveal" aria-label="From data to prediction">
@@ -969,8 +977,9 @@
         <span class="tag">Project 2 &middot; scikit-learn</span>
         <h2>Will it rain tomorrow?</h2>
         <div class="hint">A machine learning Pipeline trained on the same daily weather data from Project 1 (<code>data/weather_clean.csv</code>).</div>
+        <button class="tourproj" type="button" data-tour="2">Guided tour of Project 2</button>
       </div>
-      <div class="task">
+      <div class="task" id="p2task">
         <div><small>Target</small><b>rain_tomorrow</b> (1 = 1 mm or more)</div>
         <div><small>Task</small><b>Binary classification</b></div>
         <div><small>Main metric</small><b>F1 score</b> (rain is the minority class)</div>
@@ -995,7 +1004,7 @@
       </div>
 
       <h3 class="sub">The metrics in plain words</h3>
-      <div class="gloss">
+      <div class="gloss" id="p2gloss">
         <div class="card"><b>Precision</b><p>When the model says "rain tomorrow", how often is it right? Low precision means many false alarms.</p></div>
         <div class="card"><b>Recall</b><p>Of all the days that really had rain, how many did the model catch? Low recall means missed rain.</p></div>
         <div class="card"><b>F1 score</b><p>One number that balances precision and recall. We use it because rainy days are rare and accuracy hides that.</p></div>
@@ -1011,8 +1020,9 @@
         <span class="tag">Project 3 &middot; PyTorch + MLflow</span>
         <h2>The same question, with a neural network</h2>
         <div class="hint">A PyTorch model for "will it rain tomorrow?", tuned with Optuna. Every experiment, parameter, metric and the final model is tracked with MLflow.</div>
+        <button class="tourproj" type="button" data-tour="3">Guided tour of Project 3</button>
       </div>
-      <div class="task">
+      <div class="task" id="p3task">
         <div><small>Target</small><b>rain_tomorrow</b> (same as Project 2)</div>
         <div><small>Model</small><b>Neural network</b> (nn.Module)</div>
         <div><small>Main metric</small><b>F1 score</b> (rain is the minority class)</div>
@@ -1025,14 +1035,14 @@
       <div id="p3res"></div>
 
       <h3 class="sub">Training curves</h3>
-      <div class="card"><div class="hint2">Loss after every epoch. The diamond marks the epoch with the lowest validation loss, which is the model we keep.</div>
+      <div class="card" id="p3curves"><div class="hint2">Loss after every epoch. The diamond marks the epoch with the lowest validation loss, which is the model we keep.</div>
         <div class="chart-h"><canvas id="cLoss3"></canvas></div></div>
 
       <h3 class="sub">Hyperparameter tuning with Optuna</h3>
       <div id="p3tune"></div>
 
       <h3 class="sub">Experiment tracking with MLflow</h3>
-      <div class="mlf">
+      <div class="mlf" id="p3mlf">
         <div><b>Parameters</b><p>Learning rate, layers, hidden size, dropout, batch size, weight decay, seed.</p></div>
         <div><b>Metrics</b><p>Train and validation loss at every epoch, validation F1, and the test scores.</p></div>
         <div><b>Artifacts</b><p>The loss curve picture and the saved preprocessor (scaler and encoder).</p></div>
@@ -1041,7 +1051,7 @@
       <div class="pics"><figure><img src="mlflow_ui.png" alt="MLflow UI comparing the runs" onerror="this.parentNode.remove()"><figcaption>MLflow UI: all runs side by side</figcaption></figure></div>
 
       <h3 class="sub">The metrics in plain words</h3>
-      <div class="gloss">
+      <div class="gloss" id="p3gloss">
         <div class="card"><b>Loss</b><p>How wrong the model is on average. Training tries to make it smaller. We watch it on training and on validation data.</p></div>
         <div class="card"><b>Overfitting</b><p>The training loss keeps falling but the validation loss stops improving or rises. The model starts to memorise instead of learn.</p></div>
         <div class="card"><b>Early stopping</b><p>Stop training when the validation loss no longer improves, and keep the weights from the best epoch.</p></div>
@@ -1692,13 +1702,13 @@ function init(data) {
   $("search").addEventListener("input", (e) => { query = e.target.value.trim().toLowerCase(); drawRows(filtered()); });
   $("dl").addEventListener("click", downloadCSV);
   $("seePipe").addEventListener("click", () => $("pipeline").scrollIntoView({ behavior: "smooth", block: "start" }));
-  $("tourBtn").addEventListener("click", startTour);
-  $("tourBtn2").addEventListener("click", startTour);
+  $("tourBtn").addEventListener("click", () => startTour(1));
+  $("tourBtn2").addEventListener("click", () => startTour(document.body.classList.contains("p3on") ? 3 : document.body.classList.contains("p2on") ? 2 : 1));
   setupReveal();
   render();
   fxAuto();
   landingInit();
-  if (location.hash === "#tour") setTimeout(startTour, 600);
+  if (location.hash === "#tour") setTimeout(() => startTour(0), 600);
 }
 
 function setTab(name) {
@@ -2241,7 +2251,7 @@ function landingInit() {
     const io = new IntersectionObserver((l) => { if (l[0].isIntersecting) { run(); io.disconnect(); } }, { threshold: 0.3 });
     io.observe($("lStats"));
   } else run();
-  $("tourBtn3").addEventListener("click", startTour);
+  $("tourBtn3").addEventListener("click", () => startTour(0));
   const p1 = $("lP1stat"); if (p1) p1.textContent = `${ALL.length.toLocaleString()} rows · 3 cities · 0 rejected`;
 }
 
@@ -2372,50 +2382,62 @@ function fxAuto() {
 })();
 
 /* ---------- guided tour ---------- */
+document.querySelectorAll("[data-tour]").forEach((b) => b.addEventListener("click", () => startTour(+b.dataset.tour)));
 const TOUR = [
   { target: "top", tab: null, t: "Welcome to WeatherLens", x: "Three projects on one dataset: an ETL and EDA dashboard (Project 1), a scikit-learn rain prediction model (Project 2) and a PyTorch neural network tracked with MLflow (Project 3). First, the dashboard built on top of an ETL and EDA pipeline. Daily weather of Lahore, Karachi and Islamabad from 2020 to 2025. Further down, the city buttons and year boxes filter everything. The weather effect in the top bar follows the season." },
-  { target: "pipeline", tab: null, t: "1. How the data was built", x: "Extract the data from the Open-Meteo API, transform and validate it with pandas and Pydantic, load it into a SQLite database and a CSV file, analyse it with EDA, then publish it to this page." },
-  { target: "kpis", tab: null, t: "2. Key numbers", x: "These cards react to the filters: days of data, average temperature, the hottest day and the share of rainy days (1 mm or more)." },
-  { target: "insightsBox", tab: null, t: "3. What the data says", x: "Plain sentences generated from the data: hottest and coldest month, wettest month, and which city is steadiest." },
-  { target: "temp", tab: "temp", t: "4. Temperature", x: "The line shows a moving average so the yearly wave (seasonality) is easy to see. The heatmap shows every month of every year." },
-  { target: "rain", tab: "rain", t: "5. Rainfall", x: "Most rain falls in July and August, the monsoon. The table lists the five rainiest days in the selected period." },
-  { target: "city", tab: "city", t: "6. Comparing cities", x: "Each card summarises one city. The radar shows each city's yearly temperature shape, so you can see which one is steady and which swings more." },
-  { target: "eda", tab: "eda", t: "7. EDA", x: "Data quality checks, the temperature histogram, the correlation table and summary statistics. These are the same ideas as the eda.py script." },
-  { target: "p-compare", tab: "p-compare", t: "8. Compare periods", x: "Pick two years (and a month) and see how temperature and rain changed from one to the other, city by city." },
-  { target: "p-heatwave", tab: "p-heatwave", t: "9. Heatwave detector", x: "Move the slider to set a temperature limit. The page finds runs of consecutive days at or above it and lists the longest ones." },
-  { target: "p-dry", tab: "p-dry", t: "10. Dry spells", x: "The longest stretches of days in a row with less than 1 mm of rain, and which city had the longest one each year." },
-  { target: "p-trend", tab: "p-trend", t: "11. Yearly trend", x: "The average temperature of each year with a fitted trend line. The slope shows the direction, but a short record is only a hint." },
-  { target: "month", tab: "month", t: "12. Month guide", x: "Pick a month to see which city is warmest, coolest, driest or wettest, and which one is the comfort pick closest to 24 °C." },
-  { target: "day", tab: "day", t: "13. Any date", x: "Choose any day from 2020 to 2025 and see the weather in all three cities on that day." },
-  { target: "about", tab: "about", t: "14. About Project 1", x: "Every Python file explained in order, the Pydantic validation rules and the tech stack. That is the full story from API to dashboard." },
-  { target: "proj2", tab: null, proj: 2, t: "15. Project 2: rain prediction", x: "The second project uses the same data to predict whether it will rain tomorrow, with one scikit-learn Pipeline." },
-  { target: "p2pipe", tab: null, proj: 2, t: "16. How the model was built", x: "Split off the test set first, build one Pipeline (preprocessing plus model), search the best settings with cross-validation, test once, then save with joblib." },
-  { target: "p2res", tab: null, proj: 2, t: "17. Results", x: "Scores on the held-out test set, compared with a baseline that always says no rain, plus the confusion matrix and the features the model relies on." },
-  { target: "p2try", tab: null, proj: 2, t: "18. Try it", x: "Pick a city, a month and whether it rained today. The page shows how often it rained the next day in the real data." },
-  { target: "proj3", tab: null, proj: 3, t: "19. Project 3: neural network", x: "The third project answers the same question with a PyTorch neural network, tuned with Optuna and tracked with MLflow." },
-  { target: "p3res", tab: null, proj: 3, t: "20. Results", x: "Test scores of the neural network, compared with the Project 2 model, plus the confusion matrix." },
-  { target: "p3tune", tab: null, proj: 3, t: "21. Tuning and tracking", x: "Which hyperparameters Optuna searched, over what ranges, how many runs, and the best values. Every run is stored in MLflow." },
+  { target: "pipeline", tab: null, t: "How the data was built", x: "Extract the data from the Open-Meteo API, transform and validate it with pandas and Pydantic, load it into a SQLite database and a CSV file, analyse it with EDA, then publish it to this page." },
+  { target: "kpis", tab: null, t: "Key numbers", x: "These cards react to the filters: days of data, average temperature, the hottest day and the share of rainy days (1 mm or more)." },
+  { target: "insightsBox", tab: null, t: "What the data says", x: "Plain sentences generated from the data: hottest and coldest month, wettest month, and which city is steadiest." },
+  { target: "temp", tab: "temp", t: "Temperature", x: "The line shows a moving average so the yearly wave (seasonality) is easy to see. The heatmap shows every month of every year." },
+  { target: "rain", tab: "rain", t: "Rainfall", x: "Most rain falls in July and August, the monsoon. The table lists the five rainiest days in the selected period." },
+  { target: "city", tab: "city", t: "Comparing cities", x: "Each card summarises one city. The radar shows each city's yearly temperature shape, so you can see which one is steady and which swings more." },
+  { target: "eda", tab: "eda", t: "EDA", x: "Data quality checks, the temperature histogram, the correlation table and summary statistics. These are the same ideas as the eda.py script." },
+  { target: "p-compare", tab: "p-compare", t: "Compare periods", x: "Pick two years (and a month) and see how temperature and rain changed from one to the other, city by city." },
+  { target: "p-heatwave", tab: "p-heatwave", t: "Heatwave detector", x: "Move the slider to set a temperature limit. The page finds runs of consecutive days at or above it and lists the longest ones." },
+  { target: "p-dry", tab: "p-dry", t: "Dry spells", x: "The longest stretches of days in a row with less than 1 mm of rain, and which city had the longest one each year." },
+  { target: "p-trend", tab: "p-trend", t: "Yearly trend", x: "The average temperature of each year with a fitted trend line. The slope shows the direction, but a short record is only a hint." },
+  { target: "month", tab: "month", t: "Month guide", x: "Pick a month to see which city is warmest, coolest, driest or wettest, and which one is the comfort pick closest to 24 °C." },
+  { target: "day", tab: "day", t: "Any date", x: "Choose any day from 2020 to 2025 and see the weather in all three cities on that day." },
+  { target: "about", tab: "about", t: "About Project 1", x: "Every Python file explained in order, the Pydantic validation rules and the tech stack. That is the full story from API to dashboard." },
+  { target: "proj2", tab: null, proj: 2, t: "Project 2: rain prediction", x: "The second project uses the same data to predict whether it will rain tomorrow, with one scikit-learn Pipeline." },
+  { target: "p2task", tab: null, proj: 2, t: "The task", x: "The target is rain_tomorrow (1 means 1 mm or more). It is a binary classification problem. F1 is the main metric because rainy days are the minority class." },
+  { target: "p2pipe", tab: null, proj: 2, t: "How the model was built", x: "Split off the test set first, build one Pipeline (preprocessing plus model), search the best settings with cross-validation, test once, then save with joblib." },
+  { target: "p2res", tab: null, proj: 2, t: "Results", x: "Scores on the held-out test set, compared with a baseline that always says no rain, plus the confusion matrix and the features the model relies on." },
+  { target: "p2try", tab: null, proj: 2, t: "Try it", x: "Pick a city, a month and whether it rained today. The page shows how often it rained the next day in the real data." },
+  { target: "p2gloss", tab: null, proj: 2, t: "The metrics in plain words", x: "Precision is how often a rain forecast is right, recall is how many real rainy days were caught, and F1 balances the two." },
+  { target: "proj3", tab: null, proj: 3, t: "Project 3: neural network", x: "The third project answers the same question with a PyTorch neural network, tuned with Optuna and tracked with MLflow." },
+  { target: "p3task", tab: null, proj: 3, t: "The task", x: "The same target and the same test split as Project 2, so the two models can be compared fairly. The model is an nn.Module." },
+  { target: "p3pipe", tab: null, proj: 3, t: "How it was built", x: "Train, validation and test split, Dataset and DataLoader, a small network, a training loop with early stopping, then tuning and tracking." },
+  { target: "p3res", tab: null, proj: 3, t: "Results", x: "Test scores of the neural network, compared with the Project 2 model, plus the confusion matrix." },
+  { target: "p3curves", tab: null, proj: 3, t: "Training curves", x: "Loss after every epoch on training and validation data. The best epoch is where validation loss is lowest; early stopping keeps those weights." },
+  { target: "p3tune", tab: null, proj: 3, t: "Tuning with Optuna", x: "Which hyperparameters Optuna searched, over what ranges, how many runs, and the best values." },
+  { target: "p3mlf", tab: null, proj: 3, t: "Tracking with MLflow", x: "Every run stores its parameters, metrics and artifacts, and the final model is logged so it can be loaded again to predict." },
+  { target: "p3gloss", tab: null, proj: 3, t: "The metrics in plain words", x: "Loss, overfitting and early stopping explained in a few lines." },
 ];
-let tourI = -1, spotEl = null;
-function startTour() { tourI = 0; $("tour").classList.add("on"); showTour(); }
+let tourI = -1, spotEl = null, tourSet = TOUR;
+function startTour(n) {
+  const only = typeof n === "number" ? n : 0;          // 0 = all three projects
+  tourSet = only ? TOUR.filter((s) => (s.proj || 1) === only) : TOUR;
+  tourI = 0; $("tour").classList.add("on"); showTour();
+}
 function endTour() { tourI = -1; $("tour").classList.remove("on"); if (spotEl) spotEl.classList.remove("spot"); spotEl = null; }
 function showTour() {
-  const s = TOUR[tourI];
+  const s = tourSet[tourI];
   if (spotEl) spotEl.classList.remove("spot");
   if (s.proj === 2) setProject(2, { noScroll: true }); else if (s.proj === 3) setProject(3, { noScroll: true }); else setProject(1, { noScroll: true });
   if (s.tab) setTab(s.tab);
-  $("tStep").textContent = `Step ${tourI + 1} of ${TOUR.length}`;
+  $("tStep").textContent = `Step ${tourI + 1} of ${tourSet.length}`;
   $("tTitle").textContent = s.t; $("tText").textContent = s.x;
-  $("tDots").innerHTML = TOUR.map((_, i) => `<i class="${i === tourI ? "on" : ""}"></i>`).join("");
+  $("tDots").innerHTML = tourSet.map((_, i) => `<i class="${i === tourI ? "on" : ""}"></i>`).join("");
   $("tPrev").disabled = tourI === 0; $("tPrev").style.opacity = tourI === 0 ? 0.4 : 1;
-  $("tNext").textContent = tourI === TOUR.length - 1 ? "Finish" : "Next";
+  $("tNext").textContent = tourI === tourSet.length - 1 ? "Finish" : "Next";
   const el = $(s.target);
   spotEl = s.tab ? $("tabs") : el;
   spotEl.classList.add("spot");
   const y = (s.tab ? $("tabs") : el).getBoundingClientRect().top + window.scrollY - 76;
   window.scrollTo({ top: Math.max(0, y), behavior: reduceMotion ? "auto" : "smooth" });
 }
-$("tNext").addEventListener("click", () => { if (tourI >= TOUR.length - 1) endTour(); else { tourI++; showTour(); } });
+$("tNext").addEventListener("click", () => { if (tourI >= tourSet.length - 1) endTour(); else { tourI++; showTour(); } });
 $("tPrev").addEventListener("click", () => { if (tourI > 0) { tourI--; showTour(); } });
 $("tClose").addEventListener("click", endTour);
 document.addEventListener("keydown", (e) => {
