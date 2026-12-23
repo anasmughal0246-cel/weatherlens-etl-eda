@@ -251,6 +251,19 @@
 
 
 
+
+  /* ---- plain step-by-step blocks ---- */
+  .sbs { margin: 6px 0 4px; display: grid; gap: 12px; }
+  .sbs .st { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 16px; border: 1px solid var(--line); background: var(--surface); padding: 16px 18px; border-radius: 4px; }
+  .sbs .st .no { width: 40px; height: 40px; border-radius: 50%; background: var(--hl); color: #fff; font-weight: 800; display: grid; place-items: center; font-size: 1.05rem; }
+  .sbs .st h4 { margin: 0 0 6px; font-size: 1.08rem; }
+  .sbs .st p { margin: 0 0 8px; color: var(--text); line-height: 1.55; font-size: .95rem; }
+  .sbs .meta { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; font-size: .8rem; }
+  .sbs .meta code { background: var(--surface-2, rgba(0,0,0,.05)); border: 1px solid var(--line); padding: 2px 8px; border-radius: 3px; }
+  .sbs .meta .res { font-family: var(--font-mono); background: var(--hl); color: #fff; padding: 3px 10px; border-radius: 3px; font-weight: 600; }
+  .sbs .st > div { min-width: 0; } .sbs .meta code, .sbs .meta .res { overflow-wrap: anywhere; max-width: 100%; }
+  @media (max-width: 600px) { .sbs .st { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 14px; } }
+
   /* ---- landing section ---- */
   .landing { position: relative; overflow: hidden; color: #fff; isolation: isolate; padding: 92px 0 96px; background: linear-gradient(140deg, #06182e 0%, #0a3558 45%, #0e7490 100%); }
   .landing::before, .landing::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; filter: blur(60px); opacity: .55; }
@@ -923,6 +936,15 @@
 
   <div id="error"></div>
 
+  <div class="section-title reveal" id="p1sbsh"><h2>Project 1, step by step</h2><span>Five steps from the API to the analysis</span></div>
+  <div class="sbs reveal" id="p1sbs">
+    <div class="st"><div class="no">1</div><div><h4>Extract from the API</h4><p>We ask the free Open-Meteo API for the daily weather of Lahore, Karachi and Islamabad (2020 to 2025). If the server is busy (status 429 or 5xx) the code waits and tries again. If our own request is wrong (4xx) it stops. The API address and an optional key live in a <code>.env</code> file, read with pydantic-settings, so no secret is written in the code.</p><div class="meta"><code>1_extract_api/extract.py</code><span class="res" id="p1sbsr1">6,576 rows (2,192 per city)</span></div></div></div>
+    <div class="st"><div class="no">2</div><div><h4>Transform with pandas</h4><p>The API answer is turned into a pandas table. Dates become real dates, and two helpful columns are added: <code>month</code> and <code>is_rainy</code> (1 when rain is 1 mm or more). Empty values stay empty; we do not invent numbers.</p><div class="meta"><code>2_transform_pandas/transform.py</code><span class="res" id="p1sbsr2">adds month + is_rainy</span></div></div></div>
+    <div class="st"><div class="no">3</div><div><h4>Validate with Pydantic</h4><p>Every row is checked against a model called <code>DailyWeather</code> with rules, for example temperature between -60 and 60 and rain never below 0. A row that breaks a rule is rejected and counted. The program does not crash.</p><div class="meta"><code>3_validate_pydantic/schemas.py</code><span class="res" id="p1sbsr3">0 rows rejected</span></div></div></div>
+    <div class="st"><div class="no">4</div><div><h4>Load to CSV and SQLite</h4><p>The clean table is saved to a CSV file (<code>index=False</code>, so there is no extra row-number column) and to a SQLite database. Each run replaces the old files, so running again never adds duplicate rows. The CSV can be read back with <code>read_csv</code>.</p><div class="meta"><code>4_load_csv/load.py</code><span class="res" id="p1sbsr4">data/weather_clean.csv + weather.db</span></div></div></div>
+    <div class="st"><div class="no">5</div><div><h4>Structured EDA</h4><p>We ask clear questions of the clean data and answer them with numbers and plots: how many rows per city, any missing values, how temperature is spread, which months are hottest and wettest. The dashboard below shows these answers.</p><div class="meta"><code>5_structured_eda/eda.py</code><span class="res" id="p1sbsr5">plots in figures/ + this dashboard</span></div></div></div>
+  </div>
+
   <div class="section-title reveal" id="pipeline"><h2>How the data was built</h2><span>The ETL pipeline behind this page</span></div>
   <section class="pipe reveal" id="pipe"></section>
 
@@ -985,6 +1007,15 @@
         <div><small>Main metric</small><b>F1 score</b> (rain is the minority class)</div>
       </div>
 
+      <h3 class="sub">Step by step, in plain words</h3>
+  <div class="sbs reveal" id="p2sbs">
+        <div class="st"><div class="no">1</div><div><h4>Problem and data split</h4><p>The question: will it rain tomorrow? The target is <code>rain_tomorrow</code> (1 = 1 mm or more), so this is binary classification. Rainy days are rare, so the first thing we do is lock away 20% of the data as a test set (fixed <code>random_state</code>, <code>stratify</code> so both parts have the same share of rain). A baseline that always says &ldquo;no rain&rdquo; looks good on accuracy but has F1 = 0, so we judge with F1.</p><div class="meta"><code>1_problem_and_split/problem_split.py</code><span class="res" id="p2sbsr1">10 columns in, test set locked</span></div></div></div>
+        <div class="st"><div class="no">2</div><div><h4>Preprocessing in the Pipeline</h4><p>Missing numbers are filled with the median, numbers are put on one scale, and the city name becomes 0/1 columns. All of this sits in one <code>Pipeline</code> together with the model. The scaler then learns only from training rows, which prevents data leakage.</p><div class="meta"><code>2_preprocessing_pipeline/build_pipeline.py</code><span class="res" id="p2sbsr2">10 columns in, 12 after encoding</span></div></div></div>
+        <div class="st"><div class="no">3</div><div><h4>Cross-validated search</h4><p><code>GridSearchCV</code> tries Logistic Regression and Random Forest with many settings. Each setting is scored on 5 folds of the training data (cross-validation) using F1. A name like <code>model__C</code> means the parameter <code>C</code> of the Pipeline step called <code>model</code>.</p><div class="meta"><code>3_cv_search/cv_search.py</code><span class="res" id="p2sbsr3">16 settings x 5 folds</span></div></div></div>
+        <div class="st"><div class="no">4</div><div><h4>Held-out test evaluation</h4><p>The best Pipeline is scored once on the test set. Precision says how often a rain forecast is right, recall says how many real rainy days were caught, and the confusion matrix shows the four kinds of answers. We compare the CV score with the test score: a small gap means the model is not overfitting.</p><div class="meta"><code>4_test_evaluation/evaluate_test.py</code><span class="res" id="p2sbsr4">see results below</span></div></div></div>
+        <div class="st"><div class="no">5</div><div><h4>Saved model</h4><p>The whole Pipeline is saved with <code>joblib</code>. <code>predict_demo.py</code> loads it and predicts a new row without training again. A fixed seed (42) and <code>requirements.txt</code> let anyone get the same result.</p><div class="meta"><code>5_saved_model/save_model.py + predict_demo.py</code><span class="res" id="p2sbsr5">rain_model.joblib</span></div></div></div>
+      </div>
+
       <h3 class="sub">How the model was built</h3>
       <div class="pipe" id="p2pipe"></div>
 
@@ -1010,7 +1041,7 @@
         <div class="card"><b>F1 score</b><p>One number that balances precision and recall. We use it because rainy days are rare and accuracy hides that.</p></div>
       </div>
 
-      <div class="files"><a href="ml_results.json" download id="dlJson" style="color:var(--hl)">Download results (JSON)</a><span>Files:</span><code>ml_pipeline.py</code><code>predict_demo.py</code><code>requirements.txt</code><code>ml_output/rain_model.joblib</code></div>
+      <div class="files"><a href="ml_results.json" download id="dlJson" style="color:var(--hl)">Download results (JSON)</a><span>Files:</span><code>ml_pipeline.py</code><code>1_problem_and_split/</code><code>2_preprocessing_pipeline/</code><code>3_cv_search/</code><code>4_test_evaluation/</code><code>5_saved_model/</code><code>requirements.txt</code><code>ml_output/rain_model.joblib</code></div>
     </div>
   </section>
 
@@ -1026,6 +1057,15 @@
         <div><small>Target</small><b>rain_tomorrow</b> (same as Project 2)</div>
         <div><small>Model</small><b>Neural network</b> (nn.Module)</div>
         <div><small>Main metric</small><b>F1 score</b> (rain is the minority class)</div>
+      </div>
+
+      <h3 class="sub">Step by step, in plain words</h3>
+  <div class="sbs reveal" id="p3sbs">
+        <div class="st"><div class="no">1</div><div><h4>Data and model</h4><p>Same data and target as Project 2. The data is split into train, validation and test. A <code>Dataset</code> hands out one row at a time and a <code>DataLoader</code> groups rows into batches. The network (<code>nn.Module</code>) is Linear, ReLU and Dropout layers that end in one number. The loss is <code>BCEWithLogitsLoss</code> with <code>pos_weight</code>, because rain is the rare class.</p><div class="meta"><code>1_data_and_model/</code><span class="res" id="p3sbsr1">train / validation / test = 64% / 16% / 20%</span></div></div></div>
+        <div class="st"><div class="no">2</div><div><h4>Training loop</h4><p>For every batch: <code>zero_grad()</code>, forward pass, loss, <code>backward()</code>, <code>step()</code>. Validation runs with <code>model.eval()</code> (dropout off) and <code>torch.no_grad()</code> (no learning). Early stopping keeps the weights of the epoch with the lowest validation loss.</p><div class="meta"><code>2_training_loop/training.py</code><span class="res" id="p3sbsr2">early stopping</span></div></div></div>
+        <div class="st"><div class="no">3</div><div><h4>Hyperparameter tuning</h4><p>Optuna tries 6 hyperparameters (learning rate, hidden units, layers, dropout, batch size, weight decay) inside set ranges. Each trial is scored on validation F1, and weak trials are stopped early (pruning). The test set is not used here.</p><div class="meta"><code>3_hyperparameter_tuning/dl_tune.py</code><span class="res" id="p3sbsr3">Optuna trials</span></div></div></div>
+        <div class="st"><div class="no">4</div><div><h4>MLflow tracking</h4><p>Every trial is an MLflow run. MLflow stores the parameters, the metrics of each epoch, the artifacts (loss curve, preprocessor) and the final model. The MLflow UI compares runs, and the logged model can be loaded again to predict a new row.</p><div class="meta"><code>4_mlflow_tracking/</code><span class="res" id="p3sbsr4">params + metrics + artifacts + model</span></div></div></div>
+        <div class="st"><div class="no">5</div><div><h4>Results</h4><p>The best settings are trained once more and scored on the test set a single time. The loss curves show where validation loss stops improving (the best epoch). The Project 2 model is shown for comparison.</p><div class="meta"><code>5_results/dl_final.py</code><span class="res" id="p3sbsr5">see results below</span></div></div></div>
       </div>
 
       <h3 class="sub">How it was built</h3>
@@ -1057,7 +1097,7 @@
         <div class="card"><b>Early stopping</b><p>Stop training when the validation loss no longer improves, and keep the weights from the best epoch.</p></div>
       </div>
 
-      <div class="files"><a href="ml3_results.json" download id="dlJson3" style="color:var(--hl)">Download results (JSON)</a><span>Files:</span><code>dl_common.py</code><code>dl_tune.py</code><code>dl_final.py</code><code>predict_mlflow.py</code></div>
+      <div class="files"><a href="ml3_results.json" download id="dlJson3" style="color:var(--hl)">Download results (JSON)</a><span>Files:</span><code>1_data_and_model/</code><code>2_training_loop/</code><code>3_hyperparameter_tuning/</code><code>4_mlflow_tracking/</code><code>5_results/</code></div>
     </div>
   </section>
 
@@ -1245,14 +1285,14 @@
     <div class="grid2">
       <div class="box">
         <h2>The pipeline, step by step</h2>
-        <div class="hint">Each step is its own Python file, so every part is easy to explain and test.</div>
+        <div class="hint">Each step has its own folder and Python file, so every part is easy to explain and test.</div>
         <ol class="flow">
-          <li><b>Extract <code>extract.py</code></b><span>Calls the Open-Meteo Archive API with the <code>requests</code> library for each city (latitude, longitude, dates) and gets JSON back. If the API answers 429 (too many requests) or a 5xx server error, it waits 2, 4 and 8 seconds and tries again, up to four tries. The API URL and an optional key are read from a <code>.env</code> file through <code>config.py</code>, so no secret is written in the code.</span></li>
-          <li><b>Transform <code>transform.py</code></b><span>Turns the JSON into a pandas DataFrame, checks every row with Pydantic, and adds <code>month</code> and <code>is_rainy</code> (1 mm or more of rain).</span></li>
-          <li><b>Load <code>load.py</code></b><span>Saves the clean table into a SQLite database, <code>weather.db</code>, and also into <code>data/weather_clean.csv</code> (written with <code>index=False</code>, so running the pipeline twice never adds duplicate rows). Rejected rows would go to a separate table and CSV.</span></li>
+          <li><b>Extract <code>1_extract_api/extract.py</code></b><span>Calls the Open-Meteo Archive API with the <code>requests</code> library for each city (latitude, longitude, dates) and gets JSON back. If the API answers 429 (too many requests) or a 5xx server error, it waits 2, 4 and 8 seconds and tries again, up to four tries. The API URL and an optional key are read from a <code>.env</code> file through <code>config.py</code>, so no secret is written in the code.</span></li>
+          <li><b>Transform <code>2_transform_pandas/transform.py</code></b><span>Turns the JSON into a pandas DataFrame, checks every row with Pydantic, and adds <code>month</code> and <code>is_rainy</code> (1 mm or more of rain).</span></li>
+          <li><b>Load <code>4_load_csv/load.py</code></b><span>Saves the clean table into a SQLite database, <code>weather.db</code>, and also into <code>data/weather_clean.csv</code> (written with <code>index=False</code>, so running the pipeline twice never adds duplicate rows). Rejected rows would go to a separate table and CSV.</span></li>
           <li><b>Run everything <code>pipeline.py</code></b><span>Loops over the three cities and runs extract, transform and load in order.</span></li>
-          <li><b>Analyse <code>eda.py</code></b><span>Prints shape, missing values, summary statistics and correlation, and saves four graphs.</span></li>
-          <li><b>Publish <code>export_data.py</code></b><span>Writes <code>data.json</code> from the database. This website reads that file and draws every chart in your browser.</span></li>
+          <li><b>Analyse <code>5_structured_eda/eda.py</code></b><span>Prints shape, missing values, summary statistics and correlation, and saves four graphs.</span></li>
+          <li><b>Publish <code>extras/export_data.py</code></b><span>Writes <code>data.json</code> from the database. This website reads that file and draws every chart in your browser.</span></li>
         </ol>
       </div>
       <div class="box">
@@ -1446,6 +1486,10 @@ fetch("ml_results.json")
   .then((r) => { if (!r.ok) throw new Error("none"); return r.json(); })
   .then((m) => {
     P2.m = m; p2Pipe();
+    { const set = (i, t) => { const e = document.getElementById("p2sbsr" + i); if (e) e.textContent = t; }, f2 = (x) => (+x).toFixed(2);
+      set(1, `${m.train_rows.toLocaleString()} train / ${m.test_rows.toLocaleString()} test rows, baseline F1 ${f2(m.baseline_f1)}`);
+      set(3, `${m.total_fits} fits, best CV F1 ${f2(m.cv_f1)}`);
+      set(4, `test F1 ${f2(m.test_f1)}, recall ${f2(m.test_recall)}, precision ${f2(m.test_precision)}`); }
     const ls = document.getElementById("lP2stat"); if (ls) ls.textContent = `Test F1 ${(+m.test_f1).toFixed(2)} · Recall ${(+m.test_recall).toFixed(2)} · ${m.total_fits} fits`;
     const f = (x) => (x == null ? "n/a" : (+x).toFixed(2));
     const pct = (x) => Math.max(0, Math.min(100, (+x || 0) * 100));
@@ -1521,6 +1565,11 @@ function p3Loss() {
 }
 function p3Render(m, p2) {
   P3.m = m; p3Pipe();
+  { const set = (i, t) => { const e = document.getElementById("p3sbsr" + i); if (e) e.textContent = t; }, f2 = (x) => (+x).toFixed(2), tu = m.tuning && typeof m.tuning === "object" ? m.tuning : null;
+    if (m.params) set(1, `train / validation / test = 64% / 16% / 20%; ${m.params.n_layers} layer(s) x ${m.params.hidden} units`);
+    set(2, `stopped at epoch ${m.epochs_run}, best epoch ${m.best_epoch}`);
+    if (tu) set(3, `${tu.n_trials} trials (${tu.completed} finished, ${tu.pruned} pruned), best validation F1 ${f2(tu.best_val_f1)}`);
+    set(5, `test F1 ${f2(m.test_f1)}, recall ${f2(m.test_recall)}, precision ${f2(m.test_precision)}`); }
   const ls = document.getElementById("lP3stat");
   if (ls) ls.textContent = `Test F1 ${(+m.test_f1).toFixed(2)} · ${m.tuning && m.tuning.n_trials ? m.tuning.n_trials + " Optuna trials" : "MLflow tracked"}`;
   const f = (x) => (x == null ? "n/a" : (+x).toFixed(2));
@@ -1610,7 +1659,7 @@ fetch("data.json")
   .catch((e) => {
     const box = $("error");
     box.style.display = "block";
-    box.textContent = "Could not load data.json. Run 'py export_data.py' and upload web/data.json. (" + e.message + ")";
+    box.textContent = "Could not load data.json. Run 'python extras/export_data.py' and upload web/data.json. (" + e.message + ")";
   });
 
 function init(data) {
@@ -2385,6 +2434,7 @@ function fxAuto() {
 document.querySelectorAll("[data-tour]").forEach((b) => b.addEventListener("click", () => startTour(+b.dataset.tour)));
 const TOUR = [
   { target: "top", tab: null, t: "Welcome to WeatherLens", x: "Three projects on one dataset: an ETL and EDA dashboard (Project 1), a scikit-learn rain prediction model (Project 2) and a PyTorch neural network tracked with MLflow (Project 3). First, the dashboard built on top of an ETL and EDA pipeline. Daily weather of Lahore, Karachi and Islamabad from 2020 to 2025. Further down, the city buttons and year boxes filter everything. The weather effect in the top bar follows the season." },
+  { target: "p1sbs", tab: null, t: "Project 1, step by step", x: "Five plain steps: Extract from the API, Transform with pandas, Validate with Pydantic, Load to CSV and SQLite, and Structured EDA. Each one names the folder and file where it lives." },
   { target: "pipeline", tab: null, t: "How the data was built", x: "Extract the data from the Open-Meteo API, transform and validate it with pandas and Pydantic, load it into a SQLite database and a CSV file, analyse it with EDA, then publish it to this page." },
   { target: "kpis", tab: null, t: "Key numbers", x: "These cards react to the filters: days of data, average temperature, the hottest day and the share of rainy days (1 mm or more)." },
   { target: "insightsBox", tab: null, t: "What the data says", x: "Plain sentences generated from the data: hottest and coldest month, wettest month, and which city is steadiest." },
@@ -2400,12 +2450,14 @@ const TOUR = [
   { target: "day", tab: "day", t: "Any date", x: "Choose any day from 2020 to 2025 and see the weather in all three cities on that day." },
   { target: "about", tab: "about", t: "About Project 1", x: "Every Python file explained in order, the Pydantic validation rules and the tech stack. That is the full story from API to dashboard." },
   { target: "proj2", tab: null, proj: 2, t: "Project 2: rain prediction", x: "The second project uses the same data to predict whether it will rain tomorrow, with one scikit-learn Pipeline." },
+  { target: "p2sbs", tab: null, proj: 2, t: "Step by step", x: "Problem and split, Pipeline, cross-validated search, test evaluation and saved model: the five parts of Project 2 in plain words." },
   { target: "p2task", tab: null, proj: 2, t: "The task", x: "The target is rain_tomorrow (1 means 1 mm or more). It is a binary classification problem. F1 is the main metric because rainy days are the minority class." },
   { target: "p2pipe", tab: null, proj: 2, t: "How the model was built", x: "Split off the test set first, build one Pipeline (preprocessing plus model), search the best settings with cross-validation, test once, then save with joblib." },
   { target: "p2res", tab: null, proj: 2, t: "Results", x: "Scores on the held-out test set, compared with a baseline that always says no rain, plus the confusion matrix and the features the model relies on." },
   { target: "p2try", tab: null, proj: 2, t: "Try it", x: "Pick a city, a month and whether it rained today. The page shows how often it rained the next day in the real data." },
   { target: "p2gloss", tab: null, proj: 2, t: "The metrics in plain words", x: "Precision is how often a rain forecast is right, recall is how many real rainy days were caught, and F1 balances the two." },
   { target: "proj3", tab: null, proj: 3, t: "Project 3: neural network", x: "The third project answers the same question with a PyTorch neural network, tuned with Optuna and tracked with MLflow." },
+  { target: "p3sbs", tab: null, proj: 3, t: "Step by step", x: "Data and model, training loop, tuning, MLflow tracking and results: the five parts of Project 3 in plain words." },
   { target: "p3task", tab: null, proj: 3, t: "The task", x: "The same target and the same test split as Project 2, so the two models can be compared fairly. The model is an nn.Module." },
   { target: "p3pipe", tab: null, proj: 3, t: "How it was built", x: "Train, validation and test split, Dataset and DataLoader, a small network, a training loop with early stopping, then tuning and tracking." },
   { target: "p3res", tab: null, proj: 3, t: "Results", x: "Test scores of the neural network, compared with the Project 2 model, plus the confusion matrix." },
