@@ -1,39 +1,49 @@
-"""Project 3, step 2: train the best model, score the TEST set once, log everything to MLflow.
+"""Card 5 - Results. Project 3, step 2: train the best model, score the TEST set once, log everything to MLflow.
 
 Reads dl_output/best_params.json (written by dl_tune.py).
 Logged to MLflow: parameters, per-epoch loss curves, test metrics, loss_curve.png,
 the preprocessor and the trained PyTorch model itself.
-Run:  python dl_final.py
+Run:  python 5_results/dl_final.py
 """
-import json
+import sys
+from pathlib import Path
 
-import matplotlib
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # project folder
+import p3_setup  # noqa: E402,F401  (stage folders -> import path)
+
+
+import json  # noqa: E402
+
+import matplotlib  # noqa: E402
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
-import mlflow
-import mlflow.pytorch
-import torch
-from mlflow.models import infer_signature
-from sklearn.metrics import confusion_matrix
+import matplotlib.pyplot as plt  # noqa: E402
+import mlflow  # noqa: E402
+import mlflow.pytorch  # noqa: E402
+import torch  # noqa: E402
+from mlflow.models import infer_signature  # noqa: E402
+from sklearn.metrics import confusion_matrix  # noqa: E402
 
-import dl_common as dl
+from data_splits import make_loader, make_splits  # noqa: E402
+from rain_net import make_loss  # noqa: E402
+from tracking import save_prep, setup_mlflow  # noqa: E402
+from training import evaluate, fit, scores  # noqa: E402
 
-dl.setup_mlflow()
-params = json.loads((dl.OUT_DIR / "best_params.json").read_text())
+setup_mlflow()
+params = json.loads((p3_setup.OUT_DIR / "best_params.json").read_text())
 params.setdefault("weight_decay", 0.0)
-data = dl.make_splits()
+data = make_splits()
 print("Best parameters from Optuna:", params)
 
 with mlflow.start_run(run_name="final_best_model") as run:
     mlflow.log_params(params)
     mlflow.log_params({"max_epochs": 40, "early_stopping_patience": 5, "loss": "BCEWithLogitsLoss(pos_weight)",
-                       "optimizer": "Adam", "seed": dl.SEED})
+                       "optimizer": "Adam", "seed": p3_setup.SEED})
 
     def on_epoch(epoch, tr, vl, f1):
         mlflow.log_metrics({"train_loss": tr, "val_loss": vl, "val_f1": f1}, step=epoch)
 
-    model, hist = dl.fit(params, data, max_epochs=40, patience=5, on_epoch=on_epoch)
+    model, hist = fit(params, data, max_epochs=40, patience=5, on_epoch=on_epoch)
     best = hist["best_epoch"]
     epochs_run = len(hist["val_loss"])
     print(f"Epochs run: {epochs_run}   best epoch (lowest validation loss): {best}")
@@ -53,13 +63,13 @@ with mlflow.start_run(run_name="final_best_model") as run:
     ax.set_title("Loss curves: overfitting starts after the best epoch")
     ax.legend()
     fig.tight_layout()
-    fig.savefig(dl.OUT_DIR / "loss_curve.png", dpi=150)
+    fig.savefig(p3_setup.OUT_DIR / "loss_curve.png", dpi=150)
 
     # ---- TEST set: used once
-    test_loader = dl.make_loader(data["test"], 512, shuffle=False)
-    loss_fn = dl.make_loss(data["train"][1])
-    test_loss, probs, targets = dl.evaluate(model, test_loader, loss_fn)
-    t = dl.scores(probs, targets)
+    test_loader = make_loader(data["test"], 512, shuffle=False)
+    loss_fn = make_loss(data["train"][1])
+    test_loss, probs, targets = evaluate(model, test_loader, loss_fn)
+    t = scores(probs, targets)
     tn, fp, fn, tp = confusion_matrix(targets, (probs >= 0.5).astype(int)).ravel()
     print("\n=== TEST SET (touched once) ===")
     print(f"accuracy {t['accuracy']:.3f}  precision {t['precision']:.3f}  recall {t['recall']:.3f}  F1 {t['f1']:.3f}")
@@ -71,8 +81,8 @@ with mlflow.start_run(run_name="final_best_model") as run:
                         "epochs_run": epochs_run, "final_val_f1": hist["val_f1"][best - 1]})
 
     # ---- artifacts: files saved next to the run
-    prep_path = dl.save_prep(data["prep"])
-    mlflow.log_artifact(str(dl.OUT_DIR / "loss_curve.png"))
+    prep_path = save_prep(data["prep"])
+    mlflow.log_artifact(str(p3_setup.OUT_DIR / "loss_curve.png"))
     mlflow.log_artifact(str(prep_path), artifact_path="preprocessor")
 
     # ---- the model itself (with input/output signature)
@@ -88,7 +98,7 @@ with mlflow.start_run(run_name="final_best_model") as run:
 
     run_id = run.info.run_id
 
-(dl.OUT_DIR / "final_run_id.txt").write_text(run_id)
+(p3_setup.OUT_DIR / "final_run_id.txt").write_text(run_id)
 results = {
     "framework": "PyTorch", "tracking": "MLflow", "tuning": "Optuna",
     "params": params, "best_epoch": best, "epochs_run": epochs_run,
@@ -101,9 +111,9 @@ results = {
     "run_id": run_id,
 }
 try:
-    results["tuning"] = json.loads((dl.OUT_DIR / "tuning_summary.json").read_text())
+    results["tuning"] = json.loads((p3_setup.OUT_DIR / "tuning_summary.json").read_text())
 except FileNotFoundError:
     pass
-(dl.OUT_DIR / "results3.json").write_text(json.dumps(results, indent=2))
+(p3_setup.OUT_DIR / "results3.json").write_text(json.dumps(results, indent=2))
 print("\nMLflow run id:", run_id)
-print("Open the UI:  mlflow ui --backend-store-uri", dl.TRACKING_URI)
+print("Open the UI:  mlflow ui --backend-store-uri", p3_setup.TRACKING_URI)

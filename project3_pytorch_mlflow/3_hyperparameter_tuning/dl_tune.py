@@ -1,23 +1,32 @@
-"""Project 3, step 1: tune the PyTorch model with Optuna and track every trial in MLflow.
+"""Card 3 - Hyperparameter tuning. Project 3, step 1: tune the PyTorch model with Optuna and track every trial in MLflow.
 
  - Optuna proposes hyperparameters (TPE sampler), we train, we report the validation F1.
  - Every trial = one MLflow run (params, per-epoch metrics, final metrics).
  - All trials sit under one parent run, so the MLflow UI shows them together.
  - The TEST set is NOT used here (only train + validation).
-Run:  python dl_tune.py
+Run:  python 3_hyperparameter_tuning/dl_tune.py
 """
-import json
+import sys
+from pathlib import Path
 
-import mlflow
-import optuna
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # project folder
+import p3_setup  # noqa: E402,F401  (stage folders -> import path)
 
-import dl_common as dl
+
+import json  # noqa: E402
+
+import mlflow  # noqa: E402
+import optuna  # noqa: E402
+
+from data_splits import make_splits  # noqa: E402
+from tracking import setup_mlflow  # noqa: E402
+from training import fit  # noqa: E402
 
 N_TRIALS = 20            # number of runs
 MAX_EPOCHS = 40
 
-dl.setup_mlflow()
-data = dl.make_splits()
+setup_mlflow()
+data = make_splits()
 print(f"rows  train: {len(data['train'][1])}  validation: {len(data['val'][1])}  "
       f"test: {len(data['test'][1])} (test is not touched here)")
 print(f"input features after preprocessing: {data['train'][0].shape[1]}")
@@ -43,7 +52,7 @@ def objective(trial):
                 mlflow.set_tag("pruned", "yes")
                 raise optuna.TrialPruned()
 
-        model, hist = dl.fit(params, data, max_epochs=MAX_EPOCHS, on_epoch=on_epoch)
+        model, hist = fit(params, data, max_epochs=MAX_EPOCHS, on_epoch=on_epoch)
         best = hist["best_epoch"] - 1                   # list index of the best epoch
         result = hist["val_f1"][best]                   # validation F1 at the best-loss epoch
         mlflow.log_metrics({"best_val_f1": result, "best_val_loss": hist["val_loss"][best],
@@ -51,7 +60,7 @@ def objective(trial):
         return result
 
 
-sampler = optuna.samplers.TPESampler(seed=dl.SEED)
+sampler = optuna.samplers.TPESampler(seed=p3_setup.SEED)
 pruner = optuna.pruners.MedianPruner(n_startup_trials=5, n_warmup_steps=3)
 study = optuna.create_study(direction="maximize", sampler=sampler, pruner=pruner)
 optuna.logging.set_verbosity(optuna.logging.WARNING)
@@ -69,11 +78,11 @@ with mlflow.start_run(run_name="optuna_search"):         # parent run
 print(f"\nTrials: {len(study.trials)}  (completed {len(done)}, pruned {len(pruned)})")
 print(f"Best validation F1: {study.best_value:.3f}")
 print("Best parameters   :", study.best_params)
-(dl.OUT_DIR / "best_params.json").write_text(json.dumps(study.best_params, indent=2))
-(dl.OUT_DIR / "tuning_summary.json").write_text(json.dumps({
+(p3_setup.OUT_DIR / "best_params.json").write_text(json.dumps(study.best_params, indent=2))
+(p3_setup.OUT_DIR / "tuning_summary.json").write_text(json.dumps({
     "n_trials": len(study.trials), "completed": len(done), "pruned": len(pruned),
     "best_val_f1": round(study.best_value, 4), "best_params": study.best_params,
     "ranges": {"lr": "1e-4 to 1e-1 (log)", "hidden": "16, 32, 64, 128", "n_layers": "1 to 3",
                "dropout": "0.0 to 0.5", "batch_size": "32, 64, 128", "weight_decay": "1e-6 to 1e-2 (log)"},
 }, indent=2))
-print("Saved", dl.OUT_DIR / "best_params.json", "-> now run: python dl_final.py")
+print("Saved", p3_setup.OUT_DIR / "best_params.json", "-> now run: python 5_results\\dl_final.py")

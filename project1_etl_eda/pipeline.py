@@ -1,5 +1,6 @@
 import pandas as pd
 
+import p1_setup  # noqa: F401  (stage folders -> import path)
 import config
 from extract import extract
 from load import load, load_csv

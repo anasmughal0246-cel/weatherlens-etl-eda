@@ -1,10 +1,16 @@
-"""Reload the saved Pipeline with joblib and predict ONE new row (live demo for the viva)."""
-import joblib
-import pandas as pd
-
+"""Card 5 - Saved model (part 2): reload the saved Pipeline with joblib and predict ONE new row.
+Live demo for the viva.   Run:  python 5_saved_model/predict_demo.py
+"""
+import sys
 from pathlib import Path
 
-model = joblib.load(Path(__file__).resolve().parent / "ml_output" / "rain_model.joblib")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # project folder
+import p2_setup  # noqa: E402
+
+import joblib  # noqa: E402
+import pandas as pd  # noqa: E402
+
+model = joblib.load(p2_setup.OUT_DIR / "rain_model.joblib")
 
 # one new day: hot, humid-season Lahore day that already had some rain
 new_row = pd.DataFrame([{

@@ -1,16 +1,21 @@
-"""Project 3, step 3: load the model logged in MLflow and predict ONE new row (live demo).
-Run:  python predict_mlflow.py
+"""Card 4 - MLflow tracking. Project 3, step 3: load the model logged in MLflow and predict ONE new row (live demo).
+Run:  python 4_mlflow_tracking/predict_mlflow.py
 """
-import joblib
-import mlflow
-import mlflow.pytorch
-import pandas as pd
-import torch
+import sys
+from pathlib import Path
 
-import dl_common as dl
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))   # project folder
+import p3_setup  # noqa: E402,F401  (stage folders -> import path)
 
-mlflow.set_tracking_uri(dl.TRACKING_URI)
-run_id = (dl.OUT_DIR / "final_run_id.txt").read_text().strip()
+
+import joblib  # noqa: E402
+import mlflow  # noqa: E402
+import mlflow.pytorch  # noqa: E402
+import pandas as pd  # noqa: E402
+import torch  # noqa: E402
+
+mlflow.set_tracking_uri(p3_setup.TRACKING_URI)
+run_id = (p3_setup.OUT_DIR / "final_run_id.txt").read_text().strip()
 
 model = mlflow.pytorch.load_model(f"runs:/{run_id}/model")          # model stored by MLflow
 prep_file = mlflow.artifacts.download_artifacts(f"runs:/{run_id}/preprocessor/preprocessor.joblib")

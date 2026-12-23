@@ -11,6 +11,9 @@ web/                       website (hosted on Vercel, root directory = web)
 requirements.txt           libraries for all three projects
 ```
 
+
+Each project folder has its own `README.md` with a table: rubric card -> folder -> file -> what it does.
+
 ## Setup
 ```
 pip install -r requirements.txt
@@ -23,19 +26,19 @@ Run the projects in order, because Projects 2 and 3 read the clean CSV made by P
 ```
 cd project1_etl_eda
 python pipeline.py       # Extract -> Transform (pandas + Pydantic) -> Load (SQLite + CSV)
-python eda.py            # exploratory analysis, plots saved in figures/
-python export_data.py    # writes web/data.json for the website
+python 5_structured_eda/eda.py   # exploratory analysis, plots saved in figures/
+python extras/export_data.py     # writes web/data.json for the website
 ```
-- **Extract** (`extract.py`): `requests` call to the API. Retries on HTTP 429 and 5xx with waiting (2, 4, 8 s).
-- **Transform** (`transform.py`, `schemas.py`): pandas cleaning and a Pydantic model checks every record; bad records are rejected and counted, the pipeline does not crash.
-- **Load** (`load.py`): SQLite `weather.db` and `data/weather_clean.csv`. Re-running replaces the data, it never appends duplicates.
+- **Extract** (`1_extract_api/extract.py`): `requests` call to the API. Retries on HTTP 429 and 5xx with waiting (2, 4, 8 s).
+- **Transform** (`2_transform_pandas/transform.py`, `3_validate_pydantic/schemas.py`): pandas cleaning and a Pydantic model checks every record; bad records are rejected and counted, the pipeline does not crash.
+- **Load** (`4_load_csv/load.py`): SQLite `weather.db` and `data/weather_clean.csv`. Re-running replaces the data, it never appends duplicates.
 - **Result**: 6,576 rows (2,192 per city), 0 rejected, 0 missing; about 19% of days are rainy (>= 1 mm).
 
 ## Project 2: scikit-learn Pipeline (`project2_ml_pipeline/`)
 ```
 cd project2_ml_pipeline
 python ml_pipeline.py    # split, baseline, Pipeline, GridSearchCV, test score, save
-python predict_demo.py   # reload the saved Pipeline with joblib and predict one new row
+python 5_saved_model/predict_demo.py   # reload the saved Pipeline with joblib and predict one new row
 ```
 - Task: binary classification, target `rain_tomorrow` (rain >= 1 mm). Classes: 80.7% no rain, 19.3% rain.
 - Test set (20%) is split off first (`random_state=42`, `stratify=y`) and used once.
@@ -47,10 +50,10 @@ python predict_demo.py   # reload the saved Pipeline with joblib and predict one
 ## Project 3: PyTorch + Optuna + MLflow (`project3_pytorch_mlflow/`)
 ```
 cd project3_pytorch_mlflow
-python dl_tune.py        # Optuna: 20 trials, every trial is an MLflow run
-python dl_final.py       # train the best model, score the test set once, log to MLflow
-python trace_batch.py    # tensor shape after every layer for one batch
-python predict_mlflow.py # load the logged model from MLflow and predict one new row
+python 3_hyperparameter_tuning/dl_tune.py   # Optuna: 20 trials, every trial is an MLflow run
+python 5_results/dl_final.py   # train the best model, score the test set once, log to MLflow
+python 1_data_and_model/trace_batch.py   # tensor shape after every layer for one batch
+python 4_mlflow_tracking/predict_mlflow.py   # load the logged model from MLflow and predict one new row
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
 - Same data, target and test split as Project 2. Train / validation / test = 4,206 / 1,052 / 1,315 rows.
