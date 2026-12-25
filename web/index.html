@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
 <script src="chart.umd.js"></script>
+<script>window.S3DATA = {}; function s3(k, v) { window.S3DATA[k] = v; if (window.Scene3D) window.Scene3D.update(); }</script>
 <script src="scene3d.js" defer></script>
 <style>
   /* Layout: progress bar, top bar, animated hero, pipeline strip, KPIs, insights, tabs, guided tour. */
@@ -429,11 +430,24 @@
   .l-right { display: grid; gap: 18px; min-width: 0; }
   .scene3d { position: relative; width: 100%; border-radius: 20px; border: 1px solid var(--line); background: radial-gradient(circle at 50% 40%, var(--accent-soft), transparent 70%), var(--surface); overflow: hidden; }
   .hero3d { height: 320px; }
-  .net3d { height: 340px; margin: 14px 0; }
+  .net3d { height: 400px; margin: 14px 0; }
   .s3hint { position: absolute; left: 14px; bottom: 10px; right: 14px; font-size: .74rem; color: var(--muted); pointer-events: none; z-index: 2; font-family: var(--font-mono); }
   .scene3d canvas { position: relative; z-index: 1; }
   .tilt3d { transition: transform .18s ease-out, box-shadow .18s; will-change: transform; transform-style: preserve-3d; }
   .tilt3d:hover { box-shadow: 0 24px 48px -18px rgba(0,0,0,.35); }
+  .cm3d { height: 300px; margin: 16px 0; }
+  .cm3d[hidden] { display: none; }
+  .s3ctl { position: absolute; top: 10px; left: 10px; right: 10px; z-index: 3; display: flex; flex-wrap: wrap; gap: 6px; }
+  .s3ctl button { font: inherit; font-size: .78rem; padding: 5px 11px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); cursor: pointer; }
+  .s3ctl button.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .s3ctl button[data-play] { margin-left: auto; background: var(--hl); color: #fff; border-color: var(--hl); }
+  .s3ctl button.dim { opacity: .55; }
+  .s3info { position: absolute; left: 12px; right: 12px; bottom: 34px; z-index: 3; font-size: .82rem; line-height: 1.4; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .net3d .s3hint { bottom: 8px; }
+  .s3card { position: absolute; top: 12px; left: 12px; z-index: 3; max-width: 260px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: .82rem; box-shadow: var(--shadow); display: grid; gap: 3px; }
+  .s3card[hidden] { display: none; }
+  .s3card b { font-size: 1rem; } .s3card i { font-style: normal; font-weight: 600; } .s3card .s3f { color: var(--muted); font-size: .72rem; }
+  @media (max-width: 560px) { .net3d .s3hint { display: none; } .s3info { bottom: 10px; } .net3d { height: 380px; } .s3ctl button { font-size: .72rem; padding: 4px 9px; } }
   @media (max-width: 560px) { .hero3d { height: 260px; } .net3d { height: 280px; } }
   /* landing */
   .landing { background: var(--bg); color: var(--text); padding: 64px 0 70px; border-bottom: 1px solid var(--line); }
@@ -1036,6 +1050,7 @@
 
       <h3 class="sub">Results on the held-out test set</h3>
       <div id="p2res"></div>
+      <div class="scene3d cm3d" id="cmScene2" hidden role="img" aria-label="3D confusion matrix for Project 2"><span class="s3hint">Confusion matrix in 3D (test set). Bar height = number of days. Drag to rotate.</span></div>
 
       <h3 class="sub">Try it: what does history say?</h3>
       <div class="card" id="p2try">
@@ -1089,6 +1104,7 @@
 
       <h3 class="sub">Results on the held-out test set</h3>
       <div id="p3res"></div>
+      <div class="scene3d cm3d" id="cmScene3" hidden role="img" aria-label="3D confusion matrix for Project 3"><span class="s3hint">Confusion matrix in 3D (test set). Bar height = number of days. Drag to rotate.</span></div>
 
       <h3 class="sub">Training curves</h3>
       <div class="card" id="p3curves"><div class="hint2">Loss after every epoch. The diamond marks the epoch with the lowest validation loss, which is the model we keep.</div>
@@ -1501,7 +1517,7 @@ document.getElementById("tryGo").addEventListener("click", () => {
 fetch("ml_results.json")
   .then((r) => { if (!r.ok) throw new Error("none"); return r.json(); })
   .then((m) => {
-    P2.m = m; p2Pipe();
+    P2.m = m; s3("p2", m); p2Pipe();
     { const set = (i, t) => { const e = document.getElementById("p2sbsr" + i); if (e) e.textContent = t; }, f2 = (x) => (+x).toFixed(2);
       set(1, `${m.train_rows.toLocaleString()} train / ${m.test_rows.toLocaleString()} test rows, baseline F1 ${f2(m.baseline_f1)}`);
       set(3, `${m.total_fits} fits, best CV F1 ${f2(m.cv_f1)}`);
@@ -1580,6 +1596,7 @@ function p3Loss() {
   ] }, options: { plugins: { legend: legendOpts, tooltip: { callbacks: { title: (it) => "Epoch " + it[0].label } } }, scales: { x: { title: { display: true, text: "Epoch" } }, y: { title: { display: true, text: "Loss" } } } } });
 }
 function p3Render(m, p2) {
+  s3("p3", m);
   P3.m = m; p3Pipe();
   { const set = (i, t) => { const e = document.getElementById("p3sbsr" + i); if (e) e.textContent = t; }, f2 = (x) => (+x).toFixed(2), tu = m.tuning && typeof m.tuning === "object" ? m.tuning : null;
     if (m.params) set(1, `train / validation / test = 64% / 16% / 20%; ${m.params.n_layers} layer(s) x ${m.params.hidden} units`);
@@ -1671,7 +1688,7 @@ document.getElementById("themeBtn").addEventListener("click", () => setTimeout(p
 /* ---------- load ---------- */
 fetch("data.json")
   .then((r) => { if (!r.ok) throw new Error("data.json not found"); return r.json(); })
-  .then(init)
+  .then((d) => { s3("cities", d.cities); init(d); })
   .catch((e) => {
     const box = $("error");
     box.style.display = "block";
