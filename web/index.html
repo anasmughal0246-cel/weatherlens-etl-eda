@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&display=swap" rel="stylesheet">
 <script src="chart.umd.js"></script>
+<script src="scene3d.js" defer></script>
 <style>
   /* Layout: progress bar, top bar, animated hero, pipeline strip, KPIs, insights, tabs, guided tour. */
   :root {
@@ -423,6 +424,17 @@
   .iconbtn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
   .iconbtn.primary:hover { background: var(--hl); border-color: var(--hl); color: #fff; }
 
+
+  /* 3D scenes */
+  .l-right { display: grid; gap: 18px; min-width: 0; }
+  .scene3d { position: relative; width: 100%; border-radius: 20px; border: 1px solid var(--line); background: radial-gradient(circle at 50% 40%, var(--accent-soft), transparent 70%), var(--surface); overflow: hidden; }
+  .hero3d { height: 320px; }
+  .net3d { height: 340px; margin: 14px 0; }
+  .s3hint { position: absolute; left: 14px; bottom: 10px; right: 14px; font-size: .74rem; color: var(--muted); pointer-events: none; z-index: 2; font-family: var(--font-mono); }
+  .scene3d canvas { position: relative; z-index: 1; }
+  .tilt3d { transition: transform .18s ease-out, box-shadow .18s; will-change: transform; transform-style: preserve-3d; }
+  .tilt3d:hover { box-shadow: 0 24px 48px -18px rgba(0,0,0,.35); }
+  @media (max-width: 560px) { .hero3d { height: 260px; } .net3d { height: 280px; } }
   /* landing */
   .landing { background: var(--bg); color: var(--text); padding: 64px 0 70px; border-bottom: 1px solid var(--line); }
   .landing::before, .landing::after { display: none; }
@@ -804,6 +816,8 @@
       </div>
       <div class="l-trust">Open-Meteo API &middot; pandas + Pydantic &middot; SQLite + CSV &middot; scikit-learn Pipeline &middot; PyTorch + Optuna + MLflow</div>
     </div>
+    <div class="l-right">
+    <div class="scene3d hero3d" id="heroScene" role="img" aria-label="Rotating 3D globe with Lahore, Karachi and Islamabad marked"><span class="s3hint">Drag to rotate</span></div>
     <aside class="lglass" aria-label="Average temperature through the year">
       <div class="lab">Fig. 1 &nbsp;Average temperature by month</div>
       <div class="num"><span id="lAvg">-</span><small> °C</small></div>
@@ -811,6 +825,7 @@
       <div class="mrow"><span>Jan</span><span>Apr</span><span>Jul</span><span>Oct</span><span>Dec</span></div>
       <div class="l-legend" id="lLegend"></div>
     </aside>
+    </div>
   </div>
 </section>
 
@@ -1053,6 +1068,7 @@
         <div class="hint">A PyTorch model for "will it rain tomorrow?", tuned with Optuna. Every experiment, parameter, metric and the final model is tracked with MLflow.</div>
         <button class="tourproj" type="button" data-tour="3">Guided tour of Project 3</button>
       </div>
+      <div class="scene3d net3d" id="netScene" role="img" aria-label="3D view of the neural network: 12 inputs, 16 hidden neurons, 1 output"><span class="s3hint">3D view of our network: 12 inputs &rarr; 16 hidden neurons &rarr; 1 output (225 parameters). Drag to rotate.</span></div>
       <div class="task" id="p3task">
         <div><small>Target</small><b>rain_tomorrow</b> (same as Project 2)</div>
         <div><small>Model</small><b>Neural network</b> (nn.Module)</div>
