@@ -1,0 +1,13 @@
+$kind: http-request
+name: https://archive-api.open-meteo.com/v1/archive?latitude=31.5204&longitude=74.3587&start_date=2020-01-01&end_date=2020-01-07&daily=temperature_2m_mean,precipitation_sum&timezone=Asia/Karachi
+description: 'Generated from cURL: curl "https://archive-api.open-meteo.com/v1/archive?latitude=31.5204&longitude=74.3587&start_date=2020-01-01&end_date=2020-01-07&daily=temperature_2m_mean,precipitation_sum&timezone=Asia/Karachi"'
+url: "{{baseUrl}}/v1/archive?latitude=31.5204&longitude=74.3587&start_date=2020-01-01&end_date=2020-01-07&daily=temperature_2m_mean,precipitation_sum&timezone=Asia/Karachi"
+method: GET
+queryParams:
+  latitude: "31.5204"
+  longitude: "74.3587"
+  start_date: 2020-01-01
+  end_date: 2020-01-07
+  daily: temperature_2m_mean,precipitation_sum
+  timezone: Asia/Karachi
+order: 1000

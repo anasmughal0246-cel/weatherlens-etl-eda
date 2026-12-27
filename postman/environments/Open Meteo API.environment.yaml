@@ -1,0 +1,4 @@
+name: Open Meteo API
+values:
+  - key: baseUrl
+    value: 'https://archive-api.open-meteo.com'
