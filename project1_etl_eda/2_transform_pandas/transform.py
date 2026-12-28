@@ -16,6 +16,15 @@ def transform(city, raw):
     df = df.rename(columns={"time": "date"})
     df["city"] = city
 
+    # cleaning with pandas
+    before = len(df)
+    df["date"] = pd.to_datetime(df["date"], errors="coerce").dt.date
+    num_cols = [c for c in df.columns if c not in ("date", "city")]
+    df[num_cols] = df[num_cols].apply(pd.to_numeric, errors="coerce")  # text -> number
+    print(f"  missing values: {int(df.isna().sum().sum())}")
+    df = df.drop_duplicates(subset=["city", "date"])
+    print(f"  rows before: {before}, after removing duplicates: {len(df)}")
+
     good = []
     bad = []
     for row in df.to_dict("records"):
